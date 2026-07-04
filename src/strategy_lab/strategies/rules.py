@@ -1,15 +1,35 @@
 from __future__ import annotations
 
+import ast
+
 import numpy as np
 import pandas as pd
 
 from strategy_lab.models import RankingFactor, Rule, StrategyDefinition
 
 
+def _coerce_value(value):
+    if not isinstance(value, str):
+        return value
+    text = value.strip()
+    if not text:
+        return value
+    if text[0] in "[(" and text[-1] in "])":
+        try:
+            parsed = ast.literal_eval(text)
+            return parsed
+        except (SyntaxError, ValueError):
+            return value
+    try:
+        return float(text)
+    except ValueError:
+        return value
+
+
 def apply_rule(frame: pd.DataFrame, rule: Rule) -> pd.Series:
     series = frame[rule.field]
     op = rule.op
-    value = rule.value
+    value = _coerce_value(rule.value)
     if op == ">=":
         return series >= value
     if op == ">":

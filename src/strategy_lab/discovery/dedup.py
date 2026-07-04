@@ -4,7 +4,17 @@ import json
 from pathlib import Path
 from typing import Any
 
-from rapidfuzz.fuzz import token_set_ratio
+try:
+    from rapidfuzz.fuzz import token_set_ratio
+except ModuleNotFoundError:
+    from difflib import SequenceMatcher
+
+    def token_set_ratio(left: str, right: str) -> float:
+        left_tokens = set(str(left).lower().split())
+        right_tokens = set(str(right).lower().split())
+        combined_left = " ".join(sorted(left_tokens))
+        combined_right = " ".join(sorted(right_tokens))
+        return 100 * SequenceMatcher(None, combined_left, combined_right).ratio()
 
 from strategy_lab.models import DiscoveryCandidate, StrategyDefinition
 

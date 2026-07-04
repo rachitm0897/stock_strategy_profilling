@@ -6,6 +6,11 @@ def test_bucket_boundaries():
     assert bucket_from_days(22) == "Hurry"
     assert bucket_from_days(63) == "Hurry"
     assert bucket_from_days(64) == "Fast"
+    assert bucket_from_days(252) == "Fast"
+    assert bucket_from_days(253) == "Build"
+    assert bucket_from_days(756) == "Build"
+    assert bucket_from_days(757) == "Grow"
+    assert bucket_from_days(1764) == "Grow"
     assert bucket_from_days(1765) == "Compound"
 
 

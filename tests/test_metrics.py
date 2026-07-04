@@ -22,3 +22,5 @@ def test_metrics_are_numeric():
     metrics = calculate_metrics(frame, trades, horizon_days=21, annual_risk_free_rate=0.03)
     assert metrics["observation_days"] == 500
     assert np.isfinite(metrics["annualized_volatility"])
+    assert np.isfinite(metrics["total_return"])
+    assert metrics["annualized_return"] == metrics["net_annualized_return"]

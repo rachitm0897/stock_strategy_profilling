@@ -68,6 +68,7 @@ def calculate_metrics(
     gross_annual_return = _cagr(gross, periods_per_year)
     benchmark_return = _cagr(benchmark, periods_per_year)
     spy_return = _cagr(spy, periods_per_year)
+    total_return = float((1 + r).prod() - 1) if len(r) else np.nan
     sharpe = (excess_daily.mean() / r.std(ddof=1) * math.sqrt(periods_per_year)) if r.std(ddof=1) > 0 else np.nan
     sortino = (excess_daily.mean() * periods_per_year / downside) if downside and downside > 0 else np.nan
     max_drawdown = float(drawdown.min()) if not drawdown.empty else np.nan
@@ -84,11 +85,14 @@ def calculate_metrics(
     return {
         "observation_days": int(len(r)),
         "trade_count": int(len(trade_returns)),
+        "total_return": total_return,
         "gross_annualized_return": float(gross_annual_return),
         "net_annualized_return": float(annual_return),
+        "annualized_return": float(annual_return),
         "equal_weight_benchmark_return": float(benchmark_return),
         "spy_benchmark_return": float(spy_return),
         "excess_annualized_return": float(annual_return - benchmark_return),
+        "benchmark_excess_return": float(annual_return - benchmark_return),
         "median_horizon_return": float(rolling_horizon.median()) if not rolling_horizon.empty else np.nan,
         "probability_of_loss_at_horizon": float((rolling_horizon < 0).mean()) if not rolling_horizon.empty else np.nan,
         "annualized_volatility": float(volatility),
@@ -106,6 +110,7 @@ def calculate_metrics(
         "average_loss": float(losses.mean()) if not losses.empty else np.nan,
         "payoff_ratio": float(payoff) if pd.notna(payoff) else np.nan,
         "profit_factor": float(profit_factor) if pd.notna(profit_factor) else np.nan,
+        "turnover": float(returns_frame["turnover"].mean()),
         "annual_turnover": float(annual_turnover),
         "positive_year_ratio": float((years > 0).mean()) if not years.empty else np.nan,
         "total_transaction_cost": float(returns_frame["transaction_cost"].sum()),

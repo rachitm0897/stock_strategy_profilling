@@ -1,13 +1,25 @@
 .env
+.env.local
 __pycache__/
 .pytest_cache/
 *.pyc
 *.pyo
 *.tmp
+logs/
 data/raw/**/*.parquet
 data/raw/**/*.json
 data/processed/**/*.parquet
 data/cache/**/*
+
+# Generated catalogue and run artifacts
+catalogue/
+outputs/backtests/**/*
+outputs/combined/**/*
+outputs/discovery_approved/**/*
+outputs/discovery_pending/**/*
+outputs/excel/**/*
 outputs/equity_curves/**/*
 outputs/trades/**/*
 outputs/logs/**/*
+outputs/runs/**/*
+outputs/data_availability.csv

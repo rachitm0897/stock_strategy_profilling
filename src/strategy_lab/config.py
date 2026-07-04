@@ -61,5 +61,11 @@ def ensure_project_directories(config: ProjectConfig) -> None:
         "logs",
         "discovery_pending",
         "discovery_approved",
+        "runs",
+        "excel",
+        "combined",
     ):
         (outputs / name).mkdir(parents=True, exist_ok=True)
+    for name in ("existing", "strategies", "candidates", "approved", "rejected"):
+        (config.root / "catalogue" / name).mkdir(parents=True, exist_ok=True)
+    (config.root / "logs").mkdir(parents=True, exist_ok=True)

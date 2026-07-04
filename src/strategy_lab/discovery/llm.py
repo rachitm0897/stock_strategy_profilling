@@ -14,6 +14,9 @@ Return a strategy only when the source describes a measurable rule that can sele
 Exclude options, futures, ETFs, funds, crypto, FX, asset allocation, and purely discretionary philosophies.
 Do not invent numerical thresholds. When the source does not specify a rule, describe it clearly and add the field name to inferred_fields.
 The output must be suitable for a later deterministic validator and backtester.
+For field_provenance, return a list of objects with field_name, value, source, source_location, confidence and extracted_or_inferred.
+For screening rule values, return strings. Use a JSON-like string for ranges, such as "[0.1, 0.3]".
+Do not calculate returns, volatility, drawdowns, Sharpe ratio, horizon bucket or risk-return scores.
 """
 
 

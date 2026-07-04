@@ -19,6 +19,22 @@ class RankingFactor(BaseModel):
     weight: float = 1.0
 
 
+class ExtractedRule(BaseModel):
+    field: str
+    op: Literal[">=", ">", "<=", "<", "==", "between", "top_pct", "bottom_pct"]
+    value: str
+    why: str = ""
+
+
+class FieldProvenance(BaseModel):
+    field_name: str
+    value: str
+    source: str
+    source_location: str = ""
+    confidence: float = Field(ge=0, le=100)
+    extracted_or_inferred: Literal["extracted", "inferred"]
+
+
 class StrategyDefinition(BaseModel):
     id: str
     slug: str
@@ -71,7 +87,7 @@ class DiscoveryCandidate(BaseModel):
     economic_rationale: str
     universe: str
     required_data: list[str]
-    screening_rules: list[Rule] = Field(default_factory=list)
+    screening_rules: list[ExtractedRule] = Field(default_factory=list)
     ranking_factors: list[RankingFactor] = Field(default_factory=list)
     entry_conditions: str
     exit_conditions: str
@@ -85,6 +101,29 @@ class DiscoveryCandidate(BaseModel):
     source_year: int | None = None
     extraction_confidence_0_to_100: float = Field(ge=0, le=100)
     inferred_fields: list[str] = Field(default_factory=list)
+    field_provenance: list[FieldProvenance] = Field(default_factory=list)
+
+    @field_validator("field_provenance", mode="before")
+    @classmethod
+    def normalize_field_provenance(cls, value: Any) -> list[dict[str, Any]]:
+        if not isinstance(value, dict):
+            return value or []
+        rows = []
+        for field_name, payload in value.items():
+            if isinstance(payload, dict):
+                rows.append({"field_name": field_name, **payload})
+            else:
+                rows.append(
+                    {
+                        "field_name": field_name,
+                        "value": str(payload),
+                        "source": "",
+                        "source_location": "",
+                        "confidence": 0,
+                        "extracted_or_inferred": "inferred",
+                    }
+                )
+        return rows
 
 
 class BacktestResult(BaseModel):

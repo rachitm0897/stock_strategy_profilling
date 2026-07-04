@@ -1,6 +1,6 @@
 # 49-Stock Strategy Classification Prototype
 
-This project downloads market and company data for the supplied 49 US stocks, evaluates the existing 275 stock strategies, assigns each backtested strategy to a time-horizon bucket, calculates risk-return scores, and presents the results in Streamlit.
+This project downloads market and company data for the supplied 49 US stocks, displays the existing classified strategy catalogue, discovers new strategy candidates from free research sources, and processes only human-approved new strategies through deterministic backtesting, horizon classification and risk-return scoring.
 
 It is a research prototype. It is not a trading system and should not be used to place live orders.
 
@@ -20,7 +20,7 @@ It is a research prototype. It is not a trading system and should not be used to
 - OpenAlex, Crossref and arXiv strategy discovery
 - `gpt-4o-mini` structured strategy extraction
 - Human approval workflow for discovered strategies
-- Streamlit dashboard with progress bars and run controls
+- Catalogue-first Streamlit dashboard with separate discovery, review, processing, logs and data-management pages
 
 ## Keys and accounts
 
@@ -68,6 +68,7 @@ OPENAI_MODEL=gpt-4o-mini
 ## Fastest way to run
 
 ```bat
+cd /d D:\Finflock\stock_strategy_profilling
 conda activate stock-strategy-prototype
 set PYTHONPATH=%CD%\src
 streamlit run streamlit_app.py
@@ -79,7 +80,7 @@ Or double-click:
 run_dashboard.bat
 ```
 
-The Streamlit **Pipeline** tab can run each stage separately or run the complete pipeline.
+The Streamlit dashboard opens directly to the existing strategy catalogue. It does not require a pipeline run to view the 275 supplied strategy definitions.
 
 ## Command-line scripts
 
@@ -112,7 +113,7 @@ data/processed/feature_panel_hourly.parquet
 
 The hourly panel is built only when hourly files exist.
 
-### Backtest, classify and score
+### Backtest, classify and score the current catalogue from the command line
 
 ```bat
 python scripts\03_backtest_and_score.py
@@ -122,6 +123,39 @@ For a quick smoke run:
 
 ```bat
 python scripts\03_backtest_and_score.py --limit 10
+```
+
+### Process the existing catalogue into the structured catalogue layout
+
+This uses only the current strategy CSV/JSON files and already generated feature panels. It does not redownload Finnhub data, rebuild features, or modify `inputs/universe_49.json`.
+
+```bat
+cd /d D:\Finflock\stock_strategy_profilling
+conda activate stock-strategy-prototype
+set PYTHONPATH=%CD%\src
+python scripts\process_existing_catalogue.py
+```
+
+For a small smoke run:
+
+```bat
+python scripts\process_existing_catalogue.py --limit 5
+```
+
+Outputs are written atomically to:
+
+```text
+catalogue/strategies/STK-001.json
+catalogue/catalogue.json
+catalogue/catalogue.csv
+catalogue/catalogue.xlsx
+outputs/backtests/STK-001/equity_curve.parquet
+outputs/backtests/STK-001/trades.parquet
+outputs/backtests/STK-001/signals.parquet
+outputs/backtests/STK-001/metrics.json
+outputs/runs/<run_id>/summary.json
+outputs/runs/<run_id>/failures.csv
+outputs/runs/<run_id>/run.log
 ```
 
 ### Discover new strategies
@@ -136,7 +170,7 @@ New candidates are written to:
 outputs/discovery_pending/
 ```
 
-Review them in Streamlit before promoting them into the catalogue.
+Review them in Streamlit before any backtesting or catalogue inclusion.
 
 ### Run the whole pipeline
 
@@ -151,7 +185,93 @@ python scripts\06_run_full_pipeline.py --skip-download --skip-discovery
 python scripts\06_run_full_pipeline.py --limit 10
 ```
 
-## Project flow
+## Corrected dashboard workflow
+
+### 1. Viewing existing strategies
+
+Open Streamlit and use:
+
+- **Catalogue Overview** for counts, bucket/family charts, risk-return charts and implementation status.
+- **Strategy Explorer** for filtering, sorting and selecting strategies.
+- **Strategy Details** for definitions, classifications, raw metrics, scores and stored chart data.
+
+Existing strategies are loaded from:
+
+```text
+inputs/strategy_definitions.json
+inputs/strategy_catalogue.csv
+outputs/strategy_json/definitions/
+```
+
+Existing strategy definitions are treated as a read-only library unless a pipeline step explicitly writes an approved, successfully processed new strategy.
+
+### 2. Finding new strategies
+
+Use **Find New Strategies** to search free research sources:
+
+```text
+OpenAlex
+Crossref
+arXiv
+```
+
+`gpt-4o-mini` extracts structured candidate rules only. It does not calculate returns, drawdowns, Sharpe ratios, horizon buckets or risk-return scores.
+
+Candidate files are stored before approval in:
+
+```text
+catalogue/candidates/
+```
+
+### 3. Reviewing candidates
+
+Use **Review New Strategies** to inspect extracted rules, source metadata, duplicate checks, implementability checks, missing fields and warnings.
+
+Human actions are:
+
+- Approve
+- Reject
+- Edit extracted fields
+- Mark duplicate
+- Save reviewer note
+
+Approval moves the candidate to:
+
+```text
+catalogue/approved/
+```
+
+Approval alone does not add the strategy to the permanent catalogue.
+
+### 4. Processing approved strategies
+
+Use **Process Approved Strategies** to backtest only approved new candidates. The visible maximum-number input limits the selected batch.
+
+For each approved strategy the processor runs:
+
+- schema validation;
+- duplicate recheck;
+- required-data and feature-availability checks;
+- deterministic backtest;
+- horizon metric calculation;
+- deterministic bucket classification;
+- risk, return, risk-adjusted and robustness scoring;
+- result export;
+- catalogue update after success.
+
+Failed, duplicate or unimplementable candidates are not promoted. Successful processed strategies are appended to the main JSON and CSV catalogue and then appear in the explorer.
+
+### 5. Updating market data
+
+Use **Data Management** for explicit data operations:
+
+- **Update market data** updates daily/hourly price files.
+- **Update fundamentals** updates company/fundamental endpoints.
+- **Rebuild features** rebuilds processed feature panels.
+
+These operations do not run automatically when the dashboard starts.
+
+## Pipeline internals
 
 ### 1. Data collection
 
@@ -269,7 +389,7 @@ Peer-relative scores are calculated within the same horizon bucket and portfolio
 
 Raw metrics are always preserved. The score is only a normalized comparison layer.
 
-### 7. Strategy discovery
+### 7. Strategy discovery and approval
 
 The discovery process:
 
@@ -279,8 +399,8 @@ The discovery process:
 4. checks for duplicates using names, aliases, features and rule fingerprints;
 5. writes candidates to the pending-review folder;
 6. waits for human approval;
-7. promotes approved candidates into the strategy catalogue;
-8. checks data availability and backtests eligible candidates.
+7. processes only approved candidates;
+8. promotes only successfully processed candidates into the strategy catalogue.
 
 The LLM extracts and structures strategy rules. Deterministic Python code performs validation, backtesting, classification and scoring.
 
@@ -289,6 +409,8 @@ The LLM extracts and structures strategy rules. Deterministic Python code perfor
 ```text
 outputs/strategy_classification_results.xlsx
 outputs/strategy_results_combined.json
+outputs/excel/strategy_classification_results.xlsx
+outputs/combined/strategy_results_combined.json
 outputs/strategy_results.csv
 outputs/strategy_readiness.csv
 outputs/strategy_statuses.csv
@@ -296,6 +418,10 @@ outputs/data_availability.csv
 outputs/strategy_json/*.json
 outputs/equity_curves/*.parquet
 outputs/trades/*.parquet
+outputs/runs/*.log
+catalogue/candidates/*.json
+catalogue/approved/*.json
+catalogue/rejected/*.json
 ```
 
 The Excel workbook includes:
@@ -321,14 +447,15 @@ Each successful strategy variant also gets its own JSON record with entry and ex
 
 Use the results as **49-stock pilot evidence**, not as proof of universal strategy performance.
 
-## Recommended first run
+## Recommended first use
 
 1. Add API keys to `.env`.
 2. Start Streamlit.
-3. Run **Download data**.
-4. Inspect the Data Status tab.
-5. Run **Build features**.
-6. Run **Backtest and score** with a strategy limit of 10.
-7. Confirm the Excel and JSON outputs.
-8. Run all 275 strategies.
-9. Run strategy discovery only after the existing catalogue works correctly.
+3. Open **Catalogue Overview** and confirm the existing strategies are visible.
+4. Use **Strategy Explorer** and **Strategy Details** to inspect the supplied library.
+5. Use **Find New Strategies** only when you want additional research candidates.
+6. Use **Review New Strategies** to approve or reject candidates.
+7. Use **Process Approved Strategies** to backtest approved candidates.
+8. Use **Data Management** only when market or feature data needs an explicit update.
+
+The dashboard shows progress bars and status text for research, extraction, validation, backtesting, scoring, export and data-management runs. Logs are written to `outputs/runs/`.

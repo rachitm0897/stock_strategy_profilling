@@ -73,10 +73,14 @@ class StrategyCatalog:
                 strategies.append(strategy)
         return strategies
 
-    def readiness_table(self, available_columns: Iterable[str]) -> pd.DataFrame:
+    def readiness_table(
+        self,
+        available_columns: Iterable[str],
+        strategies: Iterable[StrategyDefinition] | None = None,
+    ) -> pd.DataFrame:
         available = set(available_columns)
         rows = []
-        for strategy in self.load():
+        for strategy in strategies or self.load():
             required = set(strategy.required_data)
             required.update(rule.field for rule in strategy.screening_rules)
             required.update(factor.field for factor in strategy.ranking_factors)

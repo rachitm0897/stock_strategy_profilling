@@ -7,8 +7,8 @@ from typing import Any
 from strategy_lab.backtest.runner import BacktestPipeline
 from strategy_lab.config import ProjectConfig, ensure_project_directories
 from strategy_lab.data.downloader import DataDownloader
-from strategy_lab.discovery.approval import promote_approved_candidates
 from strategy_lab.discovery.orchestrator import DiscoveryPipeline
+from strategy_lab.discovery.processing import process_approved_candidates
 from strategy_lab.outputs.exporter import ResultExporter
 from strategy_lab.progress import ProgressReporter
 from strategy_lab.strategies.features import FeatureBuilder
@@ -18,6 +18,7 @@ from strategy_lab.strategies.features import FeatureBuilder
 class PipelineSummary:
     downloaded_rows: int = 0
     discovered_candidates: int = 0
+    processed_candidates: int = 0
     promoted_candidates: int = 0
     backtested_variants: int = 0
     failed_or_unsupported_variants: int = 0
@@ -52,16 +53,18 @@ class FullPipeline:
             candidates = DiscoveryPipeline(self.config, self.progress).run()
             summary.discovered_candidates = len(candidates)
 
-        self.progress.update("pipeline", 3, 5, "Promoting human-approved candidates")
-        summary.promoted_candidates = promote_approved_candidates(self.config)
-
         if build_features:
-            self.progress.update("pipeline", 4, 5, "Building daily and hourly features")
+            self.progress.update("pipeline", 3, 5, "Building daily and hourly features")
             builder = FeatureBuilder(self.config, self.progress)
             builder.build("daily")
             hourly_raw = self.config.path("raw_data") / "hourly"
             if hourly_raw.exists() and any(hourly_raw.glob("*.parquet")):
                 builder.build("hourly")
+
+        self.progress.update("pipeline", 4, 5, "Processing already approved new candidates")
+        processed = process_approved_candidates(self.config, progress=self.progress)
+        summary.processed_candidates = processed.completed
+        summary.promoted_candidates = processed.completed
 
         if backtest:
             self.progress.update("pipeline", 5, 5, "Backtesting and scoring catalogue")

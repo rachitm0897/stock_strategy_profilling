@@ -146,6 +146,8 @@ class ResultExporter:
         payload = {
             "project": self.config.get("project", "name"),
             "universe_size": 49,
+            "generated_at": pd.Timestamp.utcnow().isoformat(),
+            "catalogue": list(catalogue.values()),
             "records": records,
             "non_backtested": statuses.replace({np.nan: None}).to_dict(orient="records") if not statuses.empty else [],
         }
@@ -161,4 +163,8 @@ class ResultExporter:
 
     def run(self) -> tuple[Path, Path]:
         self.export_strategy_definition_jsons()
-        return self.export_excel(), self.export_combined_json()
+        excel = self.export_excel()
+        combined_json = self.export_combined_json()
+        self.export_excel(self.outputs / "excel" / excel.name)
+        self.export_combined_json(self.outputs / "combined" / combined_json.name)
+        return excel, combined_json

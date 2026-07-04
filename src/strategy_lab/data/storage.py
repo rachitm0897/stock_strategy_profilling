@@ -31,6 +31,13 @@ def write_parquet(path: Path, frame: pd.DataFrame) -> None:
     temporary.replace(path)
 
 
+def write_csv(path: Path, frame: pd.DataFrame) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    frame.to_csv(temporary, index=False)
+    temporary.replace(path)
+
+
 def append_deduplicated_parquet(path: Path, frame: pd.DataFrame, subset: list[str]) -> pd.DataFrame:
     if path.exists():
         old = pd.read_parquet(path)

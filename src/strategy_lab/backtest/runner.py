@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
 
 import numpy as np
 import pandas as pd
@@ -13,7 +13,7 @@ from strategy_lab.backtest.engine import CrossSectionalBacktester
 from strategy_lab.backtest.metrics import calculate_metrics, split_period_metrics
 from strategy_lab.backtest.scoring import score_results
 from strategy_lab.config import ProjectConfig, ensure_project_directories
-from strategy_lab.data.storage import safe_symbol, write_json, write_parquet
+from strategy_lab.data.storage import safe_symbol, write_csv, write_json, write_parquet
 from strategy_lab.models import BacktestResult, StrategyDefinition
 from strategy_lab.progress import ProgressReporter
 from strategy_lab.strategies.catalog import StrategyCatalog
@@ -118,20 +118,54 @@ class BacktestPipeline:
         retained = max(0.0, stress_values[-1] / base)
         return float(np.clip(0.5 * positive + 0.5 * retained, 0, 1))
 
-    def run(self, strategy_limit: int | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
+    @staticmethod
+    def _row_key(frame: pd.DataFrame, columns: list[str]) -> pd.Series:
+        if frame.empty:
+            return pd.Series(dtype=str)
+        missing = [column for column in columns if column not in frame]
+        for column in missing:
+            frame[column] = ""
+        return frame[columns].astype(str).agg("||".join, axis=1)
+
+    def _merge_existing_rows(self, path: Path, new_rows: pd.DataFrame, keys: list[str], *, parquet: bool = False) -> pd.DataFrame:
+        if not path.exists() or new_rows.empty:
+            return new_rows
+        existing = pd.read_parquet(path) if parquet else pd.read_csv(path)
+        if existing.empty:
+            return new_rows
+        new_keys = set(self._row_key(new_rows.copy(), keys))
+        existing = existing.loc[~self._row_key(existing.copy(), keys).isin(new_keys)]
+        return pd.concat([existing, new_rows], ignore_index=True, sort=False)
+
+    def run(
+        self,
+        strategy_limit: int | None = None,
+        *,
+        strategy_ids: Iterable[str] | None = None,
+        strategies: Iterable[StrategyDefinition] | None = None,
+        append: bool = False,
+    ) -> tuple[pd.DataFrame, pd.DataFrame]:
         panels = self._load_or_build_panels()
-        strategies = self.catalog.load()
+        strategies = list(strategies) if strategies is not None else self.catalog.load()
+        if strategy_ids is not None:
+            wanted = {str(strategy_id) for strategy_id in strategy_ids}
+            strategies = [strategy for strategy in strategies if strategy.id in wanted]
         if strategy_limit:
             strategies = strategies[:strategy_limit]
         readiness_frames = []
         for strategy in strategies:
             resolution, _ = self._select_resolution(strategy, panels)
-            row = self.catalog.readiness_table(panels[resolution].columns)
+            row = self.catalog.readiness_table(panels[resolution].columns, strategies=[strategy])
             row = row[row["strategy_id"] == strategy.id].copy()
             row["data_resolution"] = resolution
             readiness_frames.append(row)
         readiness = pd.concat(readiness_frames, ignore_index=True) if readiness_frames else pd.DataFrame()
-        readiness.to_csv(self.outputs / "strategy_readiness.csv", index=False)
+        readiness_to_write = (
+            self._merge_existing_rows(self.outputs / "strategy_readiness.csv", readiness, ["strategy_id"])
+            if append
+            else readiness
+        )
+        write_csv(self.outputs / "strategy_readiness.csv", readiness_to_write)
 
         backtest_ready_ids = set(readiness.loc[readiness["status"] == "BACKTEST_READY", "strategy_id"])
         result_rows: list[dict[str, Any]] = []
@@ -245,7 +279,14 @@ class BacktestPipeline:
                             "trades": str(trades_path.relative_to(self.config.root)),
                         },
                     )
-                    write_json(self.outputs / "strategy_json" / f"{stem}.json", detail.model_dump(mode="json"))
+                    detail_payload = detail.model_dump(mode="json")
+                    detail_payload["definition"] = strategy.model_dump(mode="json")
+                    detail_payload["source"] = {
+                        "references": strategy.references,
+                        "source_payload": strategy.source_payload,
+                    }
+                    detail_payload["processing_status"] = "processed"
+                    write_json(self.outputs / "strategy_json" / f"{stem}.json", detail_payload)
                 except Exception as exc:
                     status_rows.append(
                         {
@@ -257,21 +298,33 @@ class BacktestPipeline:
                         }
                     )
 
-        results = pd.DataFrame(result_rows)
+        current_results = pd.DataFrame(result_rows)
         statuses = pd.DataFrame(status_rows)
-        if not results.empty:
-            results = score_results(
-                results,
+        results_to_score = (
+            self._merge_existing_rows(
+                self.outputs / "strategy_results.parquet",
+                current_results,
+                ["strategy_id", "portfolio_variant"],
+                parquet=True,
+            )
+            if append
+            else current_results
+        )
+        if not results_to_score.empty:
+            self.progress.update("scoring", 0, len(results_to_score), "Calculating peer-relative scores")
+            scored_results = score_results(
+                results_to_score,
                 peer_columns=list(self.config.get("scoring", "peer_group_columns")),
                 return_weights=self.config.get("scoring", "return_weights"),
                 risk_weights=self.config.get("scoring", "risk_weights"),
                 efficiency_weights=self.config.get("scoring", "efficiency_weights"),
                 final_weights=self.config.get("scoring", "final_weights"),
             )
-            results.to_parquet(self.outputs / "strategy_results.parquet", index=False)
-            results.to_csv(self.outputs / "strategy_results.csv", index=False)
+            self.progress.update("scoring", len(scored_results), len(scored_results), "Scores calculated")
+            write_parquet(self.outputs / "strategy_results.parquet", scored_results)
+            write_csv(self.outputs / "strategy_results.csv", scored_results)
             # Update each detailed JSON with final peer-relative scores.
-            for _, result in results.iterrows():
+            for _, result in scored_results.iterrows():
                 stem = f"{result['strategy_id']}__{result['portfolio_variant']}"
                 detail_path = self.outputs / "strategy_json" / f"{stem}.json"
                 if detail_path.exists():
@@ -284,5 +337,19 @@ class BacktestPipeline:
                         "risk_return_score": result.get("risk_return_score"),
                     }
                     write_json(detail_path, detail)
-        statuses.to_csv(self.outputs / "strategy_statuses.csv", index=False)
+            if append and not current_results.empty:
+                new_keys = set(self._row_key(current_results.copy(), ["strategy_id", "portfolio_variant"]))
+                results = scored_results.loc[
+                    self._row_key(scored_results.copy(), ["strategy_id", "portfolio_variant"]).isin(new_keys)
+                ].copy()
+            else:
+                results = scored_results
+        else:
+            results = current_results
+        statuses_to_write = (
+            self._merge_existing_rows(self.outputs / "strategy_statuses.csv", statuses, ["strategy_id", "portfolio_variant"])
+            if append
+            else statuses
+        )
+        write_csv(self.outputs / "strategy_statuses.csv", statuses_to_write)
         return results, statuses
