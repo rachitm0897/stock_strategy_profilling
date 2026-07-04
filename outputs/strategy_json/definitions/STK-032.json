@@ -1,0 +1,231 @@
+{
+  "id": "STK-032",
+  "slug": "avoid_net_issuance",
+  "name": "Avoid Net Issuance",
+  "aliases": [],
+  "family": "Shareholder Yield",
+  "category": "Fundamental / Capital Return",
+  "description": "Ranks firms by dividends, repurchases, debt reduction and avoidance of dilution.",
+  "objective": "Create a rules-based stock selection process using the Avoid Net Issuance methodology and hold positions for about 12 months.",
+  "horizon_bucket": "Fast",
+  "typical_holding_months": 12.0,
+  "typical_holding_period": "about 12 months",
+  "signal_lifespan": "3-12 months",
+  "trading_frequency": "monthly or quarterly",
+  "rebalance_frequency": "monthly or quarterly",
+  "expected_recovery_period": "1-3 years depending on market cycle",
+  "timing_sensitivity": "Medium-high",
+  "required_data": [
+    "fcf_yield",
+    "net_share_issuance"
+  ],
+  "screening_rules": [
+    {
+      "field": "net_share_issuance",
+      "op": "<=",
+      "value": 0.0,
+      "why": "Avoid dilutive net equity issuance"
+    }
+  ],
+  "ranking_factors": [
+    {
+      "field": "net_share_issuance",
+      "direction": "low",
+      "weight": 1.0
+    },
+    {
+      "field": "fcf_yield",
+      "direction": "high",
+      "weight": 0.5
+    }
+  ],
+  "entry_conditions": "At the scheduled rebalance, buy the highest-ranked stocks that pass every mandatory filter.",
+  "exit_conditions": "Exit at the next rebalance if the stock fails a mandatory filter or falls outside the selected rank cutoff.",
+  "position_sizing": "Equal-weight or inverse-volatility weight 15-40 qualifying stocks; cap each stock at 5% and one sector at 25%.",
+  "risk_management": [
+    "Use point-in-time data and lag accounting fields to prevent look-ahead bias.",
+    "Exclude stocks that fail minimum liquidity or data-quality rules.",
+    "Apply stock and sector concentration limits.",
+    "Model bid-ask spread, slippage, commissions and turnover in backtests.",
+    "Recheck leverage, solvency and earnings quality after every filing.",
+    "Do not average down after a verified thesis break."
+  ],
+  "limitations": [
+    "Published anomaly evidence may weaken after discovery and after realistic costs.",
+    "Results are sensitive to universe, rebalancing convention and point-in-time data quality.",
+    "A screen ranks candidates; it does not guarantee a profitable entry in one stock."
+  ],
+  "suitable_market_regimes": [
+    "mature cash-generative markets",
+    "moderate inflation"
+  ],
+  "references": [
+    {
+      "title": "FinFlock Strategy Catalog (user-provided prior library)",
+      "url": null
+    },
+    {
+      "title": "Open Source Asset Pricing: Cross-Sectional Predictors",
+      "url": "https://www.openassetpricing.com/data/"
+    },
+    {
+      "title": "OpenSourceAP/CrossSection repository",
+      "url": "https://github.com/OpenSourceAP/CrossSection"
+    },
+    {
+      "title": "Global-q Testing Portfolios",
+      "url": "https://global-q.org/testingportfolios.html"
+    },
+    {
+      "title": "Hou, Xue and Zhang, Replicating Anomalies",
+      "url": "https://doi.org/10.1093/rfs/hhy131"
+    }
+  ],
+  "source_payload": {
+    "id": "STK-032",
+    "slug": "avoid_net_issuance",
+    "name": "Avoid Net Issuance",
+    "aliases": [],
+    "family": "Shareholder Yield",
+    "category": "Fundamental / Capital Return",
+    "asset_scope": "Individual common stocks only",
+    "horizon_bucket": "Fast",
+    "bucket_range": ">3-12 months",
+    "typical_holding_months": 12,
+    "typical_holding_period": "about 12 months",
+    "signal_lifespan": "3-12 months",
+    "trading_frequency": "monthly or quarterly",
+    "expected_recovery_period": "1-3 years depending on market cycle",
+    "timing_sensitivity": "Medium-high",
+    "scores": {
+      "horizon_fit_points_0_to_10": 10,
+      "risk_control_points_0_to_10": 7,
+      "return_potential_points_0_to_10": 7,
+      "execution_practicality_points_0_to_10": 7,
+      "robustness_points_0_to_10": 7,
+      "overall_score_0_to_100": 79.0,
+      "formula": "10 * (0.30*horizon_fit + 0.20*risk_control + 0.20*return_potential + 0.15*execution_practicality + 0.15*robustness)"
+    },
+    "classification_remark": "Assigned to Fast (>3-12 months) because its typical position is held about 12 months. The signal usually lasts 3-12 months, is reviewed monthly or quarterly, and has medium-high timing sensitivity. The bucket is based on holding period first, with signal decay, turnover and recovery behaviour used as tie-breakers.",
+    "description": "Ranks firms by dividends, repurchases, debt reduction and avoidance of dilution.",
+    "objective": "Create a rules-based stock selection process using the Avoid Net Issuance methodology and hold positions for about 12 months.",
+    "assumptions": [
+      "The source signal is available with a timestamp and is not revised into the past.",
+      "The stock universe is investable after liquidity and price filters.",
+      "The signal survives realistic transaction costs, taxes and market impact.",
+      "Rebalancing uses data that would have been known at the decision time."
+    ],
+    "universe": {
+      "instrument_type": "common_stock",
+      "regions": [
+        "configurable; default US listed common stocks"
+      ],
+      "exclude": [
+        "ETFs",
+        "options",
+        "futures",
+        "forex",
+        "crypto",
+        "preferred shares",
+        "funds",
+        "warrants"
+      ],
+      "minimum_price": 3.0,
+      "minimum_average_daily_traded_value_usd": 1000000
+    },
+    "required_data": [
+      "fcf_yield",
+      "net_share_issuance"
+    ],
+    "data_summary": "Dividends, repurchases, issuance, debt change and market cap",
+    "screening_rules": [
+      {
+        "field": "net_share_issuance",
+        "op": "<=",
+        "value": 0.0,
+        "why": "Avoid dilutive net equity issuance"
+      }
+    ],
+    "ranking_factors": [
+      {
+        "field": "net_share_issuance",
+        "direction": "low",
+        "weight": 1.0
+      },
+      {
+        "field": "fcf_yield",
+        "direction": "high",
+        "weight": 0.5
+      }
+    ],
+    "entry_conditions": "At the scheduled rebalance, buy the highest-ranked stocks that pass every mandatory filter.",
+    "exit_conditions": "Exit at the next rebalance if the stock fails a mandatory filter or falls outside the selected rank cutoff.",
+    "position_sizing": "Equal-weight or inverse-volatility weight 15-40 qualifying stocks; cap each stock at 5% and one sector at 25%.",
+    "rebalance_frequency": "monthly or quarterly",
+    "risk_management": [
+      "Use point-in-time data and lag accounting fields to prevent look-ahead bias.",
+      "Exclude stocks that fail minimum liquidity or data-quality rules.",
+      "Apply stock and sector concentration limits.",
+      "Model bid-ask spread, slippage, commissions and turnover in backtests.",
+      "Recheck leverage, solvency and earnings quality after every filing.",
+      "Do not average down after a verified thesis break."
+    ],
+    "implementation_notes": [
+      "Build the signal from point-in-time data and lag financial statements by their actual publication date.",
+      "Winsorize extreme ratios and rank within sector when the factor has strong sector bias.",
+      "Backtest on delisted stocks as well as survivors to avoid survivorship bias.",
+      "Run gross and net-of-cost results, then stress turnover, spreads and execution delay.",
+      "Treat the supplied thresholds as an implementable starting specification, not a claim that they exactly reproduce a proprietary index or guru model."
+    ],
+    "python_example": "filters = [\n  {\n    \"field\": \"net_share_issuance\",\n    \"op\": \"<=\",\n    \"value\": 0.0,\n    \"why\": \"Avoid dilutive net equity issuance\"\n  }\n]\nranking = [\n  {\n    \"field\": \"net_share_issuance\",\n    \"direction\": \"low\",\n    \"weight\": 1.0\n  },\n  {\n    \"field\": \"fcf_yield\",\n    \"direction\": \"high\",\n    \"weight\": 0.5\n  }\n]\nselected = rank_and_filter(latest_stock_features, filters, ranking, top_n=20)\nprint(selected[['ticker', 'strategy_score']])",
+    "algorithm_steps": [
+      "Define the common-stock universe and remove ineligible instruments.",
+      "Load point-in-time price, fundamental, analyst or event data required by the strategy.",
+      "Compute the listed signal fields without using future observations.",
+      "Apply mandatory filters and liquidity constraints.",
+      "Convert ranking factors into cross-sectional percentile scores.",
+      "Select the highest-ranked stocks and size positions under the risk limits.",
+      "Rebalance on schedule and record every entry, exit, cost and data timestamp.",
+      "Evaluate performance with walk-forward and subperiod tests before deployment."
+    ],
+    "common_variations": [
+      "buyback yield only",
+      "net payout yield",
+      "dividend plus buyback",
+      "total yield plus quality"
+    ],
+    "limitations": [
+      "Published anomaly evidence may weaken after discovery and after realistic costs.",
+      "Results are sensitive to universe, rebalancing convention and point-in-time data quality.",
+      "A screen ranks candidates; it does not guarantee a profitable entry in one stock."
+    ],
+    "suitable_market_regimes": [
+      "mature cash-generative markets",
+      "moderate inflation"
+    ],
+    "references": [
+      {
+        "title": "FinFlock Strategy Catalog (user-provided prior library)",
+        "url": null
+      },
+      {
+        "title": "Open Source Asset Pricing: Cross-Sectional Predictors",
+        "url": "https://www.openassetpricing.com/data/"
+      },
+      {
+        "title": "OpenSourceAP/CrossSection repository",
+        "url": "https://github.com/OpenSourceAP/CrossSection"
+      },
+      {
+        "title": "Global-q Testing Portfolios",
+        "url": "https://global-q.org/testingportfolios.html"
+      },
+      {
+        "title": "Hou, Xue and Zhang, Replicating Anomalies",
+        "url": "https://doi.org/10.1093/rfs/hhy131"
+      }
+    ]
+  },
+  "portfolio_direction": "both",
+  "approval_status": "approved"
+}

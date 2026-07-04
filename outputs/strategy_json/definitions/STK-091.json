@@ -1,0 +1,251 @@
+{
+  "id": "STK-091",
+  "slug": "buffett_munger",
+  "name": "Buffett-Munger",
+  "aliases": [],
+  "family": "Quality",
+  "category": "Fundamental / Quality",
+  "description": "Selects profitable, financially strong companies with durable returns on capital and clean accounting.",
+  "objective": "Create a rules-based stock selection process using the Buffett-Munger methodology and hold positions for about 10 years.",
+  "horizon_bucket": "Compound",
+  "typical_holding_months": 120.0,
+  "typical_holding_period": "about 10 years",
+  "signal_lifespan": "7+ years while the business thesis remains intact",
+  "trading_frequency": "annual review; trade only on thesis change",
+  "rebalance_frequency": "annual review; trade only on thesis change",
+  "expected_recovery_period": "6-24 months in normal drawdowns",
+  "timing_sensitivity": "Low",
+  "required_data": [
+    "debt_to_equity",
+    "financial_strength_score",
+    "quality_score",
+    "roic"
+  ],
+  "screening_rules": [
+    {
+      "field": "quality_score",
+      "op": "top_pct",
+      "value": 0.3,
+      "why": "Select high-quality firms"
+    },
+    {
+      "field": "debt_to_equity",
+      "op": "<=",
+      "value": 1.5,
+      "why": "Avoid extreme leverage"
+    }
+  ],
+  "ranking_factors": [
+    {
+      "field": "roic",
+      "direction": "high",
+      "weight": 1.0
+    },
+    {
+      "field": "financial_strength_score",
+      "direction": "high",
+      "weight": 0.7
+    }
+  ],
+  "entry_conditions": "Build the position gradually after the company passes durable quality, growth and valuation checks.",
+  "exit_conditions": "Exit only on thesis break, sustained deterioration in returns on capital, excessive valuation, governance failure or permanent capital impairment risk.",
+  "position_sizing": "Start at 2-4% per stock, permit 5-8% only after repeated thesis confirmation, and cap one sector at 30%.",
+  "risk_management": [
+    "Use point-in-time data and lag accounting fields to prevent look-ahead bias.",
+    "Exclude stocks that fail minimum liquidity or data-quality rules.",
+    "Apply stock and sector concentration limits.",
+    "Model bid-ask spread, slippage, commissions and turnover in backtests.",
+    "Recheck leverage, solvency and earnings quality after every filing.",
+    "Do not average down after a verified thesis break."
+  ],
+  "limitations": [
+    "Published anomaly evidence may weaken after discovery and after realistic costs.",
+    "Results are sensitive to universe, rebalancing convention and point-in-time data quality.",
+    "A screen ranks candidates; it does not guarantee a profitable entry in one stock.",
+    "High-quality businesses can produce poor returns when bought at extreme valuations."
+  ],
+  "suitable_market_regimes": [
+    "late cycle",
+    "slow growth",
+    "long-duration compounding environments"
+  ],
+  "references": [
+    {
+      "title": "FinFlock Strategy Catalog (user-provided prior library)",
+      "url": null
+    },
+    {
+      "title": "Open Source Asset Pricing: Cross-Sectional Predictors",
+      "url": "https://www.openassetpricing.com/data/"
+    },
+    {
+      "title": "OpenSourceAP/CrossSection repository",
+      "url": "https://github.com/OpenSourceAP/CrossSection"
+    },
+    {
+      "title": "Global-q Testing Portfolios",
+      "url": "https://global-q.org/testingportfolios.html"
+    },
+    {
+      "title": "Hou, Xue and Zhang, Replicating Anomalies",
+      "url": "https://doi.org/10.1093/rfs/hhy131"
+    }
+  ],
+  "source_payload": {
+    "id": "STK-091",
+    "slug": "buffett_munger",
+    "name": "Buffett-Munger",
+    "aliases": [],
+    "family": "Quality",
+    "category": "Fundamental / Quality",
+    "asset_scope": "Individual common stocks only",
+    "horizon_bucket": "Compound",
+    "bucket_range": ">7 years",
+    "typical_holding_months": 120,
+    "typical_holding_period": "about 10 years",
+    "signal_lifespan": "7+ years while the business thesis remains intact",
+    "trading_frequency": "annual review; trade only on thesis change",
+    "expected_recovery_period": "6-24 months in normal drawdowns",
+    "timing_sensitivity": "Low",
+    "scores": {
+      "horizon_fit_points_0_to_10": 10,
+      "risk_control_points_0_to_10": 9,
+      "return_potential_points_0_to_10": 8,
+      "execution_practicality_points_0_to_10": 7,
+      "robustness_points_0_to_10": 9,
+      "overall_score_0_to_100": 88.0,
+      "formula": "10 * (0.30*horizon_fit + 0.20*risk_control + 0.20*return_potential + 0.15*execution_practicality + 0.15*robustness)"
+    },
+    "classification_remark": "Assigned to Compound (>7 years) because its typical position is held about 10 years. The signal usually lasts 7+ years while the business thesis remains intact, is reviewed annual review; trade only on thesis change, and has low timing sensitivity. The bucket is based on holding period first, with signal decay, turnover and recovery behaviour used as tie-breakers.",
+    "description": "Selects profitable, financially strong companies with durable returns on capital and clean accounting.",
+    "objective": "Create a rules-based stock selection process using the Buffett-Munger methodology and hold positions for about 10 years.",
+    "assumptions": [
+      "The source signal is available with a timestamp and is not revised into the past.",
+      "The stock universe is investable after liquidity and price filters.",
+      "The signal survives realistic transaction costs, taxes and market impact.",
+      "Rebalancing uses data that would have been known at the decision time."
+    ],
+    "universe": {
+      "instrument_type": "common_stock",
+      "regions": [
+        "configurable; default US listed common stocks"
+      ],
+      "exclude": [
+        "ETFs",
+        "options",
+        "futures",
+        "forex",
+        "crypto",
+        "preferred shares",
+        "funds",
+        "warrants"
+      ],
+      "minimum_price": 3.0,
+      "minimum_average_daily_traded_value_usd": 1000000
+    },
+    "required_data": [
+      "debt_to_equity",
+      "financial_strength_score",
+      "quality_score",
+      "roic"
+    ],
+    "data_summary": "Point-in-time income statement, balance sheet and cash flow data",
+    "screening_rules": [
+      {
+        "field": "quality_score",
+        "op": "top_pct",
+        "value": 0.3,
+        "why": "Select high-quality firms"
+      },
+      {
+        "field": "debt_to_equity",
+        "op": "<=",
+        "value": 1.5,
+        "why": "Avoid extreme leverage"
+      }
+    ],
+    "ranking_factors": [
+      {
+        "field": "roic",
+        "direction": "high",
+        "weight": 1.0
+      },
+      {
+        "field": "financial_strength_score",
+        "direction": "high",
+        "weight": 0.7
+      }
+    ],
+    "entry_conditions": "Build the position gradually after the company passes durable quality, growth and valuation checks.",
+    "exit_conditions": "Exit only on thesis break, sustained deterioration in returns on capital, excessive valuation, governance failure or permanent capital impairment risk.",
+    "position_sizing": "Start at 2-4% per stock, permit 5-8% only after repeated thesis confirmation, and cap one sector at 30%.",
+    "rebalance_frequency": "annual review; trade only on thesis change",
+    "risk_management": [
+      "Use point-in-time data and lag accounting fields to prevent look-ahead bias.",
+      "Exclude stocks that fail minimum liquidity or data-quality rules.",
+      "Apply stock and sector concentration limits.",
+      "Model bid-ask spread, slippage, commissions and turnover in backtests.",
+      "Recheck leverage, solvency and earnings quality after every filing.",
+      "Do not average down after a verified thesis break."
+    ],
+    "implementation_notes": [
+      "Build the signal from point-in-time data and lag financial statements by their actual publication date.",
+      "Winsorize extreme ratios and rank within sector when the factor has strong sector bias.",
+      "Backtest on delisted stocks as well as survivors to avoid survivorship bias.",
+      "Run gross and net-of-cost results, then stress turnover, spreads and execution delay.",
+      "Treat the supplied thresholds as an implementable starting specification, not a claim that they exactly reproduce a proprietary index or guru model."
+    ],
+    "python_example": "filters = [\n  {\n    \"field\": \"quality_score\",\n    \"op\": \"top_pct\",\n    \"value\": 0.3,\n    \"why\": \"Select high-quality firms\"\n  },\n  {\n    \"field\": \"debt_to_equity\",\n    \"op\": \"<=\",\n    \"value\": 1.5,\n    \"why\": \"Avoid extreme leverage\"\n  }\n]\nranking = [\n  {\n    \"field\": \"roic\",\n    \"direction\": \"high\",\n    \"weight\": 1.0\n  },\n  {\n    \"field\": \"financial_strength_score\",\n    \"direction\": \"high\",\n    \"weight\": 0.7\n  }\n]\nselected = rank_and_filter(latest_stock_features, filters, ranking, top_n=20)\nprint(selected[['ticker', 'strategy_score']])",
+    "algorithm_steps": [
+      "Define the common-stock universe and remove ineligible instruments.",
+      "Load point-in-time price, fundamental, analyst or event data required by the strategy.",
+      "Compute the listed signal fields without using future observations.",
+      "Apply mandatory filters and liquidity constraints.",
+      "Convert ranking factors into cross-sectional percentile scores.",
+      "Select the highest-ranked stocks and size positions under the risk limits.",
+      "Rebalance on schedule and record every entry, exit, cost and data timestamp.",
+      "Evaluate performance with walk-forward and subperiod tests before deployment."
+    ],
+    "common_variations": [
+      "ROIC focus",
+      "profitability focus",
+      "balance-sheet quality",
+      "quality at reasonable valuation"
+    ],
+    "limitations": [
+      "Published anomaly evidence may weaken after discovery and after realistic costs.",
+      "Results are sensitive to universe, rebalancing convention and point-in-time data quality.",
+      "A screen ranks candidates; it does not guarantee a profitable entry in one stock.",
+      "High-quality businesses can produce poor returns when bought at extreme valuations."
+    ],
+    "suitable_market_regimes": [
+      "late cycle",
+      "slow growth",
+      "long-duration compounding environments"
+    ],
+    "references": [
+      {
+        "title": "FinFlock Strategy Catalog (user-provided prior library)",
+        "url": null
+      },
+      {
+        "title": "Open Source Asset Pricing: Cross-Sectional Predictors",
+        "url": "https://www.openassetpricing.com/data/"
+      },
+      {
+        "title": "OpenSourceAP/CrossSection repository",
+        "url": "https://github.com/OpenSourceAP/CrossSection"
+      },
+      {
+        "title": "Global-q Testing Portfolios",
+        "url": "https://global-q.org/testingportfolios.html"
+      },
+      {
+        "title": "Hou, Xue and Zhang, Replicating Anomalies",
+        "url": "https://doi.org/10.1093/rfs/hhy131"
+      }
+    ]
+  },
+  "portfolio_direction": "both",
+  "approval_status": "approved"
+}

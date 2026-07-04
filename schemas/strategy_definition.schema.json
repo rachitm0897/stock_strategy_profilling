@@ -1,0 +1,309 @@
+{
+  "$defs": {
+    "RankingFactor": {
+      "properties": {
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "direction": {
+          "default": "high",
+          "enum": [
+            "high",
+            "low"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "weight": {
+          "default": 1.0,
+          "title": "Weight",
+          "type": "number"
+        }
+      },
+      "required": [
+        "field"
+      ],
+      "title": "RankingFactor",
+      "type": "object"
+    },
+    "Rule": {
+      "properties": {
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "op": {
+          "enum": [
+            ">=",
+            ">",
+            "<=",
+            "<",
+            "==",
+            "between",
+            "top_pct",
+            "bottom_pct"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value"
+        },
+        "why": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Why"
+        }
+      },
+      "required": [
+        "field",
+        "op",
+        "value"
+      ],
+      "title": "Rule",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "slug": {
+      "title": "Slug",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "aliases": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Aliases",
+      "type": "array"
+    },
+    "family": {
+      "default": "Unclassified",
+      "title": "Family",
+      "type": "string"
+    },
+    "category": {
+      "default": "Unclassified",
+      "title": "Category",
+      "type": "string"
+    },
+    "description": {
+      "default": "",
+      "title": "Description",
+      "type": "string"
+    },
+    "objective": {
+      "default": "",
+      "title": "Objective",
+      "type": "string"
+    },
+    "horizon_bucket": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Horizon Bucket"
+    },
+    "typical_holding_months": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Typical Holding Months"
+    },
+    "typical_holding_period": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Typical Holding Period"
+    },
+    "signal_lifespan": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Signal Lifespan"
+    },
+    "trading_frequency": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Trading Frequency"
+    },
+    "rebalance_frequency": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Rebalance Frequency"
+    },
+    "expected_recovery_period": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Expected Recovery Period"
+    },
+    "timing_sensitivity": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Timing Sensitivity"
+    },
+    "required_data": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Required Data",
+      "type": "array"
+    },
+    "screening_rules": {
+      "items": {
+        "$ref": "#/$defs/Rule"
+      },
+      "title": "Screening Rules",
+      "type": "array"
+    },
+    "ranking_factors": {
+      "items": {
+        "$ref": "#/$defs/RankingFactor"
+      },
+      "title": "Ranking Factors",
+      "type": "array"
+    },
+    "entry_conditions": {
+      "default": "",
+      "title": "Entry Conditions",
+      "type": "string"
+    },
+    "exit_conditions": {
+      "default": "",
+      "title": "Exit Conditions",
+      "type": "string"
+    },
+    "position_sizing": {
+      "default": "",
+      "title": "Position Sizing",
+      "type": "string"
+    },
+    "risk_management": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Risk Management",
+      "type": "array"
+    },
+    "limitations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Limitations",
+      "type": "array"
+    },
+    "suitable_market_regimes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Suitable Market Regimes",
+      "type": "array"
+    },
+    "references": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "References",
+      "type": "array"
+    },
+    "source_payload": {
+      "additionalProperties": true,
+      "title": "Source Payload",
+      "type": "object"
+    },
+    "portfolio_direction": {
+      "default": "both",
+      "enum": [
+        "long_only",
+        "long_short",
+        "both"
+      ],
+      "title": "Portfolio Direction",
+      "type": "string"
+    },
+    "approval_status": {
+      "default": "approved",
+      "enum": [
+        "approved",
+        "pending",
+        "rejected"
+      ],
+      "title": "Approval Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "slug",
+    "name"
+  ],
+  "title": "StrategyDefinition",
+  "type": "object"
+}

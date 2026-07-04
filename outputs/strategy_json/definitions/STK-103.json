@@ -1,0 +1,219 @@
+{
+  "id": "STK-103",
+  "slug": "revenue_surprise_drift",
+  "name": "Revenue Surprise Drift",
+  "aliases": [],
+  "family": "Event",
+  "category": "Event-Driven",
+  "description": "Trades the delayed price response to a timestamped corporate surprise or announcement.",
+  "objective": "Create a rules-based stock selection process using the Revenue Surprise Drift methodology and hold positions for about 3 months.",
+  "horizon_bucket": "Hurry",
+  "typical_holding_months": 3.0,
+  "typical_holding_period": "about 3 months",
+  "signal_lifespan": "several weeks to one quarter",
+  "trading_frequency": "event-driven / monthly",
+  "rebalance_frequency": "event-driven / monthly",
+  "expected_recovery_period": "1-12 months; momentum crashes can take longer",
+  "timing_sensitivity": "High",
+  "required_data": [
+    "estimate_revision_3m",
+    "standardized_revenue_surprise"
+  ],
+  "screening_rules": [
+    {
+      "field": "standardized_revenue_surprise",
+      "op": ">=",
+      "value": 1.0,
+      "why": "Require a material positive revenue surprise"
+    }
+  ],
+  "ranking_factors": [
+    {
+      "field": "standardized_revenue_surprise",
+      "direction": "high",
+      "weight": 1.0
+    },
+    {
+      "field": "estimate_revision_3m",
+      "direction": "high",
+      "weight": 0.5
+    }
+  ],
+  "entry_conditions": "Enter after the event data is timestamped, validated and the direction is confirmed by price or revisions.",
+  "exit_conditions": "Exit after the signal-decay window, on a reversal in revisions/sentiment, or on the risk stop.",
+  "position_sizing": "Equal-weight or volatility-scaled portfolio of 10-30 names; cap each stock at 3-7% and sector exposure at 25%.",
+  "risk_management": [
+    "Use point-in-time data and lag accounting fields to prevent look-ahead bias.",
+    "Exclude stocks that fail minimum liquidity or data-quality rules.",
+    "Apply stock and sector concentration limits.",
+    "Model bid-ask spread, slippage, commissions and turnover in backtests.",
+    "Use volatility scaling and a market-regime exposure cap.",
+    "Control earnings-gap and momentum-crash risk."
+  ],
+  "limitations": [
+    "Published anomaly evidence may weaken after discovery and after realistic costs.",
+    "Results are sensitive to universe, rebalancing convention and point-in-time data quality.",
+    "A screen ranks candidates; it does not guarantee a profitable entry in one stock.",
+    "Signals can reverse sharply during market rebounds.",
+    "Crowding and gap risk are material."
+  ],
+  "suitable_market_regimes": [
+    "earnings seasons",
+    "high analyst disagreement"
+  ],
+  "references": [
+    {
+      "title": "Open Source Asset Pricing: Cross-Sectional Predictors",
+      "url": "https://www.openassetpricing.com/data/"
+    },
+    {
+      "title": "OpenSourceAP/CrossSection repository",
+      "url": "https://github.com/OpenSourceAP/CrossSection"
+    },
+    {
+      "title": "Hou, Xue and Zhang, Replicating Anomalies",
+      "url": "https://doi.org/10.1093/rfs/hhy131"
+    }
+  ],
+  "source_payload": {
+    "id": "STK-103",
+    "slug": "revenue_surprise_drift",
+    "name": "Revenue Surprise Drift",
+    "aliases": [],
+    "family": "Event",
+    "category": "Event-Driven",
+    "asset_scope": "Individual common stocks only",
+    "horizon_bucket": "Hurry",
+    "bucket_range": ">1-3 months",
+    "typical_holding_months": 3,
+    "typical_holding_period": "about 3 months",
+    "signal_lifespan": "several weeks to one quarter",
+    "trading_frequency": "event-driven / monthly",
+    "expected_recovery_period": "1-12 months; momentum crashes can take longer",
+    "timing_sensitivity": "High",
+    "scores": {
+      "horizon_fit_points_0_to_10": 10,
+      "risk_control_points_0_to_10": 5,
+      "return_potential_points_0_to_10": 8,
+      "execution_practicality_points_0_to_10": 5,
+      "robustness_points_0_to_10": 8,
+      "overall_score_0_to_100": 75.5,
+      "formula": "10 * (0.30*horizon_fit + 0.20*risk_control + 0.20*return_potential + 0.15*execution_practicality + 0.15*robustness)"
+    },
+    "classification_remark": "Assigned to Hurry (>1-3 months) because its typical position is held about 3 months. The signal usually lasts several weeks to one quarter, is reviewed event-driven / monthly, and has high timing sensitivity. The bucket is based on holding period first, with signal decay, turnover and recovery behaviour used as tie-breakers.",
+    "description": "Trades the delayed price response to a timestamped corporate surprise or announcement.",
+    "objective": "Create a rules-based stock selection process using the Revenue Surprise Drift methodology and hold positions for about 3 months.",
+    "assumptions": [
+      "The source signal is available with a timestamp and is not revised into the past.",
+      "The stock universe is investable after liquidity and price filters.",
+      "The signal survives realistic transaction costs, taxes and market impact.",
+      "Rebalancing uses data that would have been known at the decision time."
+    ],
+    "universe": {
+      "instrument_type": "common_stock",
+      "regions": [
+        "configurable; default US listed common stocks"
+      ],
+      "exclude": [
+        "ETFs",
+        "options",
+        "futures",
+        "forex",
+        "crypto",
+        "preferred shares",
+        "funds",
+        "warrants"
+      ],
+      "minimum_price": 3.0,
+      "minimum_average_daily_traded_value_usd": 20000000
+    },
+    "required_data": [
+      "estimate_revision_3m",
+      "standardized_revenue_surprise"
+    ],
+    "data_summary": "Timestamped earnings/revenue surprises and daily prices",
+    "screening_rules": [
+      {
+        "field": "standardized_revenue_surprise",
+        "op": ">=",
+        "value": 1.0,
+        "why": "Require a material positive revenue surprise"
+      }
+    ],
+    "ranking_factors": [
+      {
+        "field": "standardized_revenue_surprise",
+        "direction": "high",
+        "weight": 1.0
+      },
+      {
+        "field": "estimate_revision_3m",
+        "direction": "high",
+        "weight": 0.5
+      }
+    ],
+    "entry_conditions": "Enter after the event data is timestamped, validated and the direction is confirmed by price or revisions.",
+    "exit_conditions": "Exit after the signal-decay window, on a reversal in revisions/sentiment, or on the risk stop.",
+    "position_sizing": "Equal-weight or volatility-scaled portfolio of 10-30 names; cap each stock at 3-7% and sector exposure at 25%.",
+    "rebalance_frequency": "event-driven / monthly",
+    "risk_management": [
+      "Use point-in-time data and lag accounting fields to prevent look-ahead bias.",
+      "Exclude stocks that fail minimum liquidity or data-quality rules.",
+      "Apply stock and sector concentration limits.",
+      "Model bid-ask spread, slippage, commissions and turnover in backtests.",
+      "Use volatility scaling and a market-regime exposure cap.",
+      "Control earnings-gap and momentum-crash risk."
+    ],
+    "implementation_notes": [
+      "Build the signal from point-in-time data and lag financial statements by their actual publication date.",
+      "Winsorize extreme ratios and rank within sector when the factor has strong sector bias.",
+      "Backtest on delisted stocks as well as survivors to avoid survivorship bias.",
+      "Run gross and net-of-cost results, then stress turnover, spreads and execution delay.",
+      "Treat the supplied thresholds as an implementable starting specification, not a claim that they exactly reproduce a proprietary index or guru model."
+    ],
+    "python_example": "filters = [\n  {\n    \"field\": \"standardized_revenue_surprise\",\n    \"op\": \">=\",\n    \"value\": 1.0,\n    \"why\": \"Require a material positive revenue surprise\"\n  }\n]\nranking = [\n  {\n    \"field\": \"standardized_revenue_surprise\",\n    \"direction\": \"high\",\n    \"weight\": 1.0\n  },\n  {\n    \"field\": \"estimate_revision_3m\",\n    \"direction\": \"high\",\n    \"weight\": 0.5\n  }\n]\nselected = rank_and_filter(latest_stock_features, filters, ranking, top_n=20)\nprint(selected[['ticker', 'strategy_score']])",
+    "algorithm_steps": [
+      "Define the common-stock universe and remove ineligible instruments.",
+      "Load point-in-time price, fundamental, analyst or event data required by the strategy.",
+      "Compute the listed signal fields without using future observations.",
+      "Apply mandatory filters and liquidity constraints.",
+      "Convert ranking factors into cross-sectional percentile scores.",
+      "Select the highest-ranked stocks and size positions under the risk limits.",
+      "Rebalance on schedule and record every entry, exit, cost and data timestamp.",
+      "Evaluate performance with walk-forward and subperiod tests before deployment."
+    ],
+    "common_variations": [
+      "earnings surprise",
+      "revenue surprise",
+      "guidance revision",
+      "announcement-return confirmation"
+    ],
+    "limitations": [
+      "Published anomaly evidence may weaken after discovery and after realistic costs.",
+      "Results are sensitive to universe, rebalancing convention and point-in-time data quality.",
+      "A screen ranks candidates; it does not guarantee a profitable entry in one stock.",
+      "Signals can reverse sharply during market rebounds.",
+      "Crowding and gap risk are material."
+    ],
+    "suitable_market_regimes": [
+      "earnings seasons",
+      "high analyst disagreement"
+    ],
+    "references": [
+      {
+        "title": "Open Source Asset Pricing: Cross-Sectional Predictors",
+        "url": "https://www.openassetpricing.com/data/"
+      },
+      {
+        "title": "OpenSourceAP/CrossSection repository",
+        "url": "https://github.com/OpenSourceAP/CrossSection"
+      },
+      {
+        "title": "Hou, Xue and Zhang, Replicating Anomalies",
+        "url": "https://doi.org/10.1093/rfs/hhy131"
+      }
+    ]
+  },
+  "portfolio_direction": "both",
+  "approval_status": "approved"
+}

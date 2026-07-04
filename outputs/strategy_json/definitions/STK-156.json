@@ -1,0 +1,214 @@
+{
+  "id": "STK-156",
+  "slug": "analyst_dispersion_compression",
+  "name": "Analyst Dispersion Compression",
+  "aliases": [],
+  "family": "Revision Sentiment",
+  "category": "Analyst Revisions",
+  "description": "Favors stocks where estimate disagreement is falling while the consensus estimate rises.",
+  "objective": "Use the Analyst Dispersion Compression methodology to rank individual common stocks and hold positions for about 3 months.",
+  "horizon_bucket": "Hurry",
+  "typical_holding_months": 3.0,
+  "typical_holding_period": "about 3 months",
+  "signal_lifespan": "several weeks to one quarter",
+  "trading_frequency": "weekly to monthly",
+  "rebalance_frequency": "weekly to monthly",
+  "expected_recovery_period": "1-12 months; event and sentiment reversals can be abrupt",
+  "timing_sensitivity": "High",
+  "required_data": [
+    "avg_traded_value",
+    "dispersion_compression"
+  ],
+  "screening_rules": [
+    {
+      "field": "dispersion_compression",
+      "op": "top_pct",
+      "value": 0.2,
+      "why": "Select the strongest cross-sectional signal observations"
+    },
+    {
+      "field": "avg_traded_value",
+      "op": ">=",
+      "value": 5000000,
+      "why": "Control liquidity and implementation cost"
+    }
+  ],
+  "ranking_factors": [
+    {
+      "field": "dispersion_compression",
+      "direction": "high",
+      "weight": 1.0
+    }
+  ],
+  "entry_conditions": "At the scheduled rebalance, buy the highest-ranked stocks that pass all mandatory filters.",
+  "exit_conditions": "Exit at the next rebalance when the signal decays, the stock fails a mandatory rule, or the risk stop is triggered.",
+  "position_sizing": "Risk 0.25-0.75% of capital per trade using stop distance; cap participation at 1% of average daily volume.",
+  "risk_management": [
+    "Use point-in-time data and prevent look-ahead and survivorship bias.",
+    "Exclude stocks that fail liquidity, price or data-quality requirements.",
+    "Apply single-stock and sector concentration limits.",
+    "Model spread, slippage, commissions, borrow availability when shorting, and turnover.",
+    "Use predefined price, volatility and time stops.",
+    "Avoid trading through halts or unmodelled binary events."
+  ],
+  "limitations": [
+    "Historical predictability can decay after publication and after transaction costs.",
+    "Results depend on universe, data vendor, signal construction and rebalance convention.",
+    "A screen ranks candidates and does not guarantee profit in any individual stock."
+  ],
+  "suitable_market_regimes": [
+    "broadly diversified stock universes",
+    "markets with sufficient liquidity and cross-sectional dispersion"
+  ],
+  "references": [
+    {
+      "title": "Open Source Asset Pricing: Cross-Sectional Predictors",
+      "url": "https://www.openassetpricing.com/data/"
+    },
+    {
+      "title": "Global-q Testing Portfolios",
+      "url": "https://global-q.org/testingportfolios.html"
+    },
+    {
+      "title": "Chen and Zimmermann, Open Source Cross-Sectional Asset Pricing",
+      "url": "https://doi.org/10.1561/0500000069"
+    }
+  ],
+  "source_payload": {
+    "id": "STK-156",
+    "slug": "analyst_dispersion_compression",
+    "name": "Analyst Dispersion Compression",
+    "aliases": [],
+    "family": "Revision Sentiment",
+    "category": "Analyst Revisions",
+    "asset_scope": "Individual common stocks only",
+    "horizon_bucket": "Hurry",
+    "bucket_range": ">1-3 months",
+    "typical_holding_months": 3,
+    "typical_holding_period": "about 3 months",
+    "signal_lifespan": "several weeks to one quarter",
+    "trading_frequency": "weekly to monthly",
+    "expected_recovery_period": "1-12 months; event and sentiment reversals can be abrupt",
+    "timing_sensitivity": "High",
+    "scores": {
+      "horizon_fit_points_0_to_10": 9,
+      "risk_control_points_0_to_10": 6,
+      "return_potential_points_0_to_10": 8,
+      "execution_practicality_points_0_to_10": 7,
+      "robustness_points_0_to_10": 7,
+      "overall_score_0_to_100": 76.0,
+      "formula": "10 * (0.30*horizon_fit + 0.20*risk_control + 0.20*return_potential + 0.15*execution_practicality + 0.15*robustness)"
+    },
+    "classification_remark": "Assigned to Hurry (>1-3 months) because the intended holding period is about 3 months. The signal typically lasts several weeks to one quarter, is reviewed weekly to monthly, and has high timing sensitivity. The bucket is determined by holding period first, with signal decay, turnover and recovery behaviour as tie-breakers.",
+    "description": "Favors stocks where estimate disagreement is falling while the consensus estimate rises.",
+    "objective": "Use the Analyst Dispersion Compression methodology to rank individual common stocks and hold positions for about 3 months.",
+    "evidence_level": "Academic or practitioner rules-based signal",
+    "signal_definition": "Negative change in analyst forecast dispersion combined with positive consensus revision.",
+    "assumptions": [
+      "Signals are computed only from data available at the decision timestamp.",
+      "The stock universe is investable after liquidity, price and instrument-type filters.",
+      "Expected edge remains after realistic spreads, commissions, taxes and market impact.",
+      "Delisted securities and historical constituent changes are retained in backtests."
+    ],
+    "universe": {
+      "instrument_type": "common_stock",
+      "regions": [
+        "configurable; default US listed common stocks"
+      ],
+      "exclude": [
+        "ETFs",
+        "options",
+        "futures",
+        "forex",
+        "crypto",
+        "preferred shares",
+        "funds",
+        "warrants"
+      ],
+      "minimum_price": 3.0,
+      "minimum_average_daily_traded_value_usd": 5000000
+    },
+    "required_data": [
+      "avg_traded_value",
+      "dispersion_compression"
+    ],
+    "data_summary": "Point-in-time stock features and adjusted price/liquidity data",
+    "screening_rules": [
+      {
+        "field": "dispersion_compression",
+        "op": "top_pct",
+        "value": 0.2,
+        "why": "Select the strongest cross-sectional signal observations"
+      },
+      {
+        "field": "avg_traded_value",
+        "op": ">=",
+        "value": 5000000,
+        "why": "Control liquidity and implementation cost"
+      }
+    ],
+    "ranking_factors": [
+      {
+        "field": "dispersion_compression",
+        "direction": "high",
+        "weight": 1.0
+      }
+    ],
+    "entry_conditions": "At the scheduled rebalance, buy the highest-ranked stocks that pass all mandatory filters.",
+    "exit_conditions": "Exit at the next rebalance when the signal decays, the stock fails a mandatory rule, or the risk stop is triggered.",
+    "position_sizing": "Risk 0.25-0.75% of capital per trade using stop distance; cap participation at 1% of average daily volume.",
+    "rebalance_frequency": "weekly to monthly",
+    "risk_management": [
+      "Use point-in-time data and prevent look-ahead and survivorship bias.",
+      "Exclude stocks that fail liquidity, price or data-quality requirements.",
+      "Apply single-stock and sector concentration limits.",
+      "Model spread, slippage, commissions, borrow availability when shorting, and turnover.",
+      "Use predefined price, volatility and time stops.",
+      "Avoid trading through halts or unmodelled binary events."
+    ],
+    "implementation_notes": [
+      "Treat thresholds as a transparent starting specification, not a guaranteed optimum.",
+      "Winsorize accounting ratios and consider sector-neutral ranks where structural sector bias is large.",
+      "Use point-in-time fundamentals and the actual filing or announcement availability date.",
+      "Run gross and net-of-cost results and test one-period execution delays."
+    ],
+    "python_feature_code": "# Compute or load this point-in-time feature before ranking\n# Negative change in analyst forecast dispersion combined with positive consensus revision.\nfeatures['dispersion_compression'] = computed_dispersion_compression",
+    "python_example": "filters = [{'field': 'dispersion_compression', 'op': 'top_pct', 'value': 0.2, 'why': 'Select the strongest cross-sectional signal observations'}, {'field': 'avg_traded_value', 'op': '>=', 'value': 5000000, 'why': 'Control liquidity and implementation cost'}]\nranking = [{'field': 'dispersion_compression', 'direction': 'high', 'weight': 1.0}]\nselected = rank_and_filter(latest_stock_features, filters, ranking, top_n=20)\nprint(selected[['ticker', 'strategy_score']])",
+    "algorithm_steps": [
+      "Define the common-stock universe and exclude funds, preferred shares, warrants and derivatives.",
+      "Load timestamped OHLCV, filing, estimate, ownership or fundamental data required by the signal.",
+      "Compute the feature without future observations and lag revised fields to their publication date.",
+      "Apply mandatory eligibility, liquidity and data-quality filters.",
+      "Rank eligible stocks cross-sectionally using the listed factor direction.",
+      "Select the highest-ranked stocks and size positions under stock and sector limits.",
+      "Rebalance on schedule and record every decision timestamp, fill and transaction cost.",
+      "Validate with walk-forward tests, delisting returns, subperiods and cost stress tests."
+    ],
+    "common_variations": [],
+    "limitations": [
+      "Historical predictability can decay after publication and after transaction costs.",
+      "Results depend on universe, data vendor, signal construction and rebalance convention.",
+      "A screen ranks candidates and does not guarantee profit in any individual stock."
+    ],
+    "suitable_market_regimes": [
+      "broadly diversified stock universes",
+      "markets with sufficient liquidity and cross-sectional dispersion"
+    ],
+    "references": [
+      {
+        "title": "Open Source Asset Pricing: Cross-Sectional Predictors",
+        "url": "https://www.openassetpricing.com/data/"
+      },
+      {
+        "title": "Global-q Testing Portfolios",
+        "url": "https://global-q.org/testingportfolios.html"
+      },
+      {
+        "title": "Chen and Zimmermann, Open Source Cross-Sectional Asset Pricing",
+        "url": "https://doi.org/10.1561/0500000069"
+      }
+    ]
+  },
+  "portfolio_direction": "both",
+  "approval_status": "approved"
+}

@@ -1,0 +1,22 @@
+# Aliases let the existing 275-strategy catalogue reuse a smaller feature engine.
+return_1w: return_5d
+return_1m: return_21d
+mom_6_1: momentum_6_1
+mom_12_1: momentum_12_1
+volatility_annual: volatility_252d
+avg_traded_value: avg_dollar_volume_20d
+price_above_sma_200: price_above_sma_200
+rsi_2: rsi_2
+rsi_14: rsi_14
+pb: price_to_book
+ps: price_to_sales
+ev_ebitda: enterprise_value_to_ebitda
+roa: return_on_assets
+roe: return_on_equity
+roic: return_on_invested_capital
+book_to_market: book_to_market
+fcf_yield: free_cash_flow_yield
+earnings_yield: earnings_yield
+debt_to_equity: debt_to_equity
+revenue_growth_5y: revenue_growth_5y
+eps_growth_5y: eps_growth_5y

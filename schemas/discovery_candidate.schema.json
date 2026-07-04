@@ -1,0 +1,234 @@
+{
+  "$defs": {
+    "RankingFactor": {
+      "properties": {
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "direction": {
+          "default": "high",
+          "enum": [
+            "high",
+            "low"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "weight": {
+          "default": 1.0,
+          "title": "Weight",
+          "type": "number"
+        }
+      },
+      "required": [
+        "field"
+      ],
+      "title": "RankingFactor",
+      "type": "object"
+    },
+    "Rule": {
+      "properties": {
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "op": {
+          "enum": [
+            ">=",
+            ">",
+            "<=",
+            "<",
+            "==",
+            "between",
+            "top_pct",
+            "bottom_pct"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value"
+        },
+        "why": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Why"
+        }
+      },
+      "required": [
+        "field",
+        "op",
+        "value"
+      ],
+      "title": "Rule",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "aliases": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Aliases",
+      "type": "array"
+    },
+    "family": {
+      "title": "Family",
+      "type": "string"
+    },
+    "category": {
+      "title": "Category",
+      "type": "string"
+    },
+    "description": {
+      "title": "Description",
+      "type": "string"
+    },
+    "objective": {
+      "title": "Objective",
+      "type": "string"
+    },
+    "economic_rationale": {
+      "title": "Economic Rationale",
+      "type": "string"
+    },
+    "universe": {
+      "title": "Universe",
+      "type": "string"
+    },
+    "required_data": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Required Data",
+      "type": "array"
+    },
+    "screening_rules": {
+      "items": {
+        "$ref": "#/$defs/Rule"
+      },
+      "title": "Screening Rules",
+      "type": "array"
+    },
+    "ranking_factors": {
+      "items": {
+        "$ref": "#/$defs/RankingFactor"
+      },
+      "title": "Ranking Factors",
+      "type": "array"
+    },
+    "entry_conditions": {
+      "title": "Entry Conditions",
+      "type": "string"
+    },
+    "exit_conditions": {
+      "title": "Exit Conditions",
+      "type": "string"
+    },
+    "rebalance_frequency": {
+      "title": "Rebalance Frequency",
+      "type": "string"
+    },
+    "expected_holding_period": {
+      "title": "Expected Holding Period",
+      "type": "string"
+    },
+    "portfolio_direction": {
+      "enum": [
+        "long_only",
+        "long_short",
+        "both"
+      ],
+      "title": "Portfolio Direction",
+      "type": "string"
+    },
+    "risk_management": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Risk Management",
+      "type": "array"
+    },
+    "limitations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Limitations",
+      "type": "array"
+    },
+    "source_title": {
+      "title": "Source Title",
+      "type": "string"
+    },
+    "source_url": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source Url"
+    },
+    "source_year": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source Year"
+    },
+    "extraction_confidence_0_to_100": {
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Extraction Confidence 0 To 100",
+      "type": "number"
+    },
+    "inferred_fields": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Inferred Fields",
+      "type": "array"
+    }
+  },
+  "required": [
+    "name",
+    "family",
+    "category",
+    "description",
+    "objective",
+    "economic_rationale",
+    "universe",
+    "required_data",
+    "entry_conditions",
+    "exit_conditions",
+    "rebalance_frequency",
+    "expected_holding_period",
+    "portfolio_direction",
+    "risk_management",
+    "limitations",
+    "source_title",
+    "extraction_confidence_0_to_100"
+  ],
+  "title": "DiscoveryCandidate",
+  "type": "object"
+}

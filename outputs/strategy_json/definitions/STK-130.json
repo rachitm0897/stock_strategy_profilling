@@ -1,0 +1,222 @@
+{
+  "id": "STK-130",
+  "slug": "volume_surge_breakout",
+  "name": "Volume Surge Breakout",
+  "aliases": [],
+  "family": "Technical",
+  "category": "Breakout",
+  "description": "Buys price breakouts accompanied by an abnormal volume surge.",
+  "objective": "Use the Volume Surge Breakout methodology to rank individual common stocks and hold positions for about 10 trading days.",
+  "horizon_bucket": "Now",
+  "typical_holding_months": 0.5,
+  "typical_holding_period": "about 10 trading days",
+  "signal_lifespan": "days to one month",
+  "trading_frequency": "daily to weekly",
+  "rebalance_frequency": "daily to weekly",
+  "expected_recovery_period": "days to 3 months; failed trades should be exited quickly",
+  "timing_sensitivity": "Very high",
+  "required_data": [
+    "avg_traded_value",
+    "price_breakout_20d",
+    "relative_volume",
+    "volume_breakout_score"
+  ],
+  "screening_rules": [
+    {
+      "field": "price_breakout_20d",
+      "op": "==",
+      "value": true,
+      "why": "Require a price breakout"
+    },
+    {
+      "field": "relative_volume",
+      "op": ">=",
+      "value": 2.0,
+      "why": "Require an abnormal volume surge"
+    },
+    {
+      "field": "avg_traded_value",
+      "op": ">=",
+      "value": 5000000,
+      "why": "Control liquidity and implementation cost"
+    }
+  ],
+  "ranking_factors": [
+    {
+      "field": "volume_breakout_score",
+      "direction": "high",
+      "weight": 1.0
+    }
+  ],
+  "entry_conditions": "At the scheduled rebalance, buy the highest-ranked stocks that pass all mandatory filters.",
+  "exit_conditions": "Exit at the next rebalance when the signal decays, the stock fails a mandatory rule, or the risk stop is triggered.",
+  "position_sizing": "Risk 0.25-0.75% of capital per trade using stop distance; cap participation at 1% of average daily volume.",
+  "risk_management": [
+    "Use point-in-time data and prevent look-ahead and survivorship bias.",
+    "Exclude stocks that fail liquidity, price or data-quality requirements.",
+    "Apply single-stock and sector concentration limits.",
+    "Model spread, slippage, commissions, borrow availability when shorting, and turnover.",
+    "Use predefined price, volatility and time stops.",
+    "Avoid trading through halts or unmodelled binary events."
+  ],
+  "limitations": [
+    "Historical predictability can decay after publication and after transaction costs.",
+    "Results depend on universe, data vendor, signal construction and rebalance convention.",
+    "A screen ranks candidates and does not guarantee profit in any individual stock."
+  ],
+  "suitable_market_regimes": [
+    "broadly diversified stock universes",
+    "markets with sufficient liquidity and cross-sectional dispersion"
+  ],
+  "references": [
+    {
+      "title": "Brock, Lakonishok and LeBaron, Simple Technical Trading Rules",
+      "url": "https://doi.org/10.1111/j.1540-6261.1992.tb04681.x"
+    },
+    {
+      "title": "Open Source Asset Pricing: Cross-Sectional Predictors",
+      "url": "https://www.openassetpricing.com/data/"
+    }
+  ],
+  "source_payload": {
+    "id": "STK-130",
+    "slug": "volume_surge_breakout",
+    "name": "Volume Surge Breakout",
+    "aliases": [],
+    "family": "Technical",
+    "category": "Breakout",
+    "asset_scope": "Individual common stocks only",
+    "horizon_bucket": "Now",
+    "bucket_range": "0-1 month",
+    "typical_holding_months": 0.5,
+    "typical_holding_period": "about 10 trading days",
+    "signal_lifespan": "days to one month",
+    "trading_frequency": "daily to weekly",
+    "expected_recovery_period": "days to 3 months; failed trades should be exited quickly",
+    "timing_sensitivity": "Very high",
+    "scores": {
+      "horizon_fit_points_0_to_10": 9,
+      "risk_control_points_0_to_10": 4,
+      "return_potential_points_0_to_10": 7,
+      "execution_practicality_points_0_to_10": 4,
+      "robustness_points_0_to_10": 5,
+      "overall_score_0_to_100": 62.5,
+      "formula": "10 * (0.30*horizon_fit + 0.20*risk_control + 0.20*return_potential + 0.15*execution_practicality + 0.15*robustness)"
+    },
+    "classification_remark": "Assigned to Now (0-1 month) because the intended holding period is about 10 trading days. The signal typically lasts days to one month, is reviewed daily to weekly, and has very high timing sensitivity. The bucket is determined by holding period first, with signal decay, turnover and recovery behaviour as tie-breakers.",
+    "description": "Buys price breakouts accompanied by an abnormal volume surge.",
+    "objective": "Use the Volume Surge Breakout methodology to rank individual common stocks and hold positions for about 10 trading days.",
+    "evidence_level": "Academic or practitioner rules-based signal",
+    "signal_definition": "Breakout return multiplied by relative volume versus the trailing 20-day average.",
+    "assumptions": [
+      "Signals are computed only from data available at the decision timestamp.",
+      "The stock universe is investable after liquidity, price and instrument-type filters.",
+      "Expected edge remains after realistic spreads, commissions, taxes and market impact.",
+      "Delisted securities and historical constituent changes are retained in backtests."
+    ],
+    "universe": {
+      "instrument_type": "common_stock",
+      "regions": [
+        "configurable; default US listed common stocks"
+      ],
+      "exclude": [
+        "ETFs",
+        "options",
+        "futures",
+        "forex",
+        "crypto",
+        "preferred shares",
+        "funds",
+        "warrants"
+      ],
+      "minimum_price": 3.0,
+      "minimum_average_daily_traded_value_usd": 5000000
+    },
+    "required_data": [
+      "avg_traded_value",
+      "price_breakout_20d",
+      "relative_volume",
+      "volume_breakout_score"
+    ],
+    "data_summary": "Point-in-time stock features and adjusted price/liquidity data",
+    "screening_rules": [
+      {
+        "field": "price_breakout_20d",
+        "op": "==",
+        "value": true,
+        "why": "Require a price breakout"
+      },
+      {
+        "field": "relative_volume",
+        "op": ">=",
+        "value": 2.0,
+        "why": "Require an abnormal volume surge"
+      },
+      {
+        "field": "avg_traded_value",
+        "op": ">=",
+        "value": 5000000,
+        "why": "Control liquidity and implementation cost"
+      }
+    ],
+    "ranking_factors": [
+      {
+        "field": "volume_breakout_score",
+        "direction": "high",
+        "weight": 1.0
+      }
+    ],
+    "entry_conditions": "At the scheduled rebalance, buy the highest-ranked stocks that pass all mandatory filters.",
+    "exit_conditions": "Exit at the next rebalance when the signal decays, the stock fails a mandatory rule, or the risk stop is triggered.",
+    "position_sizing": "Risk 0.25-0.75% of capital per trade using stop distance; cap participation at 1% of average daily volume.",
+    "rebalance_frequency": "daily to weekly",
+    "risk_management": [
+      "Use point-in-time data and prevent look-ahead and survivorship bias.",
+      "Exclude stocks that fail liquidity, price or data-quality requirements.",
+      "Apply single-stock and sector concentration limits.",
+      "Model spread, slippage, commissions, borrow availability when shorting, and turnover.",
+      "Use predefined price, volatility and time stops.",
+      "Avoid trading through halts or unmodelled binary events."
+    ],
+    "implementation_notes": [
+      "Treat thresholds as a transparent starting specification, not a guaranteed optimum.",
+      "Winsorize accounting ratios and consider sector-neutral ranks where structural sector bias is large.",
+      "Use point-in-time fundamentals and the actual filing or announcement availability date.",
+      "Run gross and net-of-cost results and test one-period execution delays."
+    ],
+    "python_feature_code": "# Compute or load this point-in-time feature before ranking\n# Breakout return multiplied by relative volume versus the trailing 20-day average.\nfeatures['volume_breakout_score'] = computed_volume_breakout_score",
+    "python_example": "filters = [{'field': 'price_breakout_20d', 'op': '==', 'value': True, 'why': 'Require a price breakout'}, {'field': 'relative_volume', 'op': '>=', 'value': 2.0, 'why': 'Require an abnormal volume surge'}, {'field': 'avg_traded_value', 'op': '>=', 'value': 5000000, 'why': 'Control liquidity and implementation cost'}]\nranking = [{'field': 'volume_breakout_score', 'direction': 'high', 'weight': 1.0}]\nselected = rank_and_filter(latest_stock_features, filters, ranking, top_n=20)\nprint(selected[['ticker', 'strategy_score']])",
+    "algorithm_steps": [
+      "Define the common-stock universe and exclude funds, preferred shares, warrants and derivatives.",
+      "Load timestamped OHLCV, filing, estimate, ownership or fundamental data required by the signal.",
+      "Compute the feature without future observations and lag revised fields to their publication date.",
+      "Apply mandatory eligibility, liquidity and data-quality filters.",
+      "Rank eligible stocks cross-sectionally using the listed factor direction.",
+      "Select the highest-ranked stocks and size positions under stock and sector limits.",
+      "Rebalance on schedule and record every decision timestamp, fill and transaction cost.",
+      "Validate with walk-forward tests, delisting returns, subperiods and cost stress tests."
+    ],
+    "common_variations": [],
+    "limitations": [
+      "Historical predictability can decay after publication and after transaction costs.",
+      "Results depend on universe, data vendor, signal construction and rebalance convention.",
+      "A screen ranks candidates and does not guarantee profit in any individual stock."
+    ],
+    "suitable_market_regimes": [
+      "broadly diversified stock universes",
+      "markets with sufficient liquidity and cross-sectional dispersion"
+    ],
+    "references": [
+      {
+        "title": "Brock, Lakonishok and LeBaron, Simple Technical Trading Rules",
+        "url": "https://doi.org/10.1111/j.1540-6261.1992.tb04681.x"
+      },
+      {
+        "title": "Open Source Asset Pricing: Cross-Sectional Predictors",
+        "url": "https://www.openassetpricing.com/data/"
+      }
+    ]
+  },
+  "portfolio_direction": "both",
+  "approval_status": "approved"
+}

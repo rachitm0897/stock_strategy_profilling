@@ -1,0 +1,221 @@
+{
+  "id": "STK-100",
+  "slug": "rsi_2_mean_reversion",
+  "name": "RSI(2) Mean Reversion",
+  "aliases": [],
+  "family": "Technical",
+  "category": "Technical Trading",
+  "description": "Uses a very short RSI to buy temporary weakness in stocks that remain in a longer-term uptrend.",
+  "objective": "Create a rules-based stock selection process using the RSI(2) Mean Reversion methodology and hold positions for 2-5 trading days.",
+  "horizon_bucket": "Now",
+  "typical_holding_months": 0.25,
+  "typical_holding_period": "2-5 trading days",
+  "signal_lifespan": "hours to 10 trading days",
+  "trading_frequency": "intraday to weekly",
+  "rebalance_frequency": "intraday to weekly",
+  "expected_recovery_period": "days to 3 months; failed trades should be exited quickly",
+  "timing_sensitivity": "Very high",
+  "required_data": [
+    "price_above_sma_200",
+    "rsi_2"
+  ],
+  "screening_rules": [
+    {
+      "field": "rsi_2",
+      "op": "<=",
+      "value": 10,
+      "why": "Very short-term oversold condition"
+    },
+    {
+      "field": "price_above_sma_200",
+      "op": "==",
+      "value": true,
+      "why": "Trade mean reversion within a long-term uptrend"
+    }
+  ],
+  "ranking_factors": [
+    {
+      "field": "rsi_2",
+      "direction": "low",
+      "weight": 1.0
+    }
+  ],
+  "entry_conditions": "Enter only after the stated technical trigger is confirmed on a completed bar and liquidity/spread checks pass.",
+  "exit_conditions": "Use a predefined stop, profit target or time stop; close by the strategy's maximum holding window.",
+  "position_sizing": "Risk 0.25-0.75% of capital per trade; size from stop distance and cap participation at 1% of average daily volume.",
+  "risk_management": [
+    "Use point-in-time data and lag accounting fields to prevent look-ahead bias.",
+    "Exclude stocks that fail minimum liquidity or data-quality rules.",
+    "Apply stock and sector concentration limits.",
+    "Model bid-ask spread, slippage, commissions and turnover in backtests.",
+    "Use hard stop-loss and time-stop orders.",
+    "Do not trade around halts or when spreads exceed the configured limit."
+  ],
+  "limitations": [
+    "Published anomaly evidence may weaken after discovery and after realistic costs.",
+    "Results are sensitive to universe, rebalancing convention and point-in-time data quality.",
+    "A screen ranks candidates; it does not guarantee a profitable entry in one stock.",
+    "Latency, spread and slippage can erase the gross edge.",
+    "Intraday bars can differ across data vendors."
+  ],
+  "suitable_market_regimes": [
+    "high intraday liquidity",
+    "sufficient realized volatility"
+  ],
+  "references": [
+    {
+      "title": "Open Source Asset Pricing: Cross-Sectional Predictors",
+      "url": "https://www.openassetpricing.com/data/"
+    },
+    {
+      "title": "OpenSourceAP/CrossSection repository",
+      "url": "https://github.com/OpenSourceAP/CrossSection"
+    },
+    {
+      "title": "Hou, Xue and Zhang, Replicating Anomalies",
+      "url": "https://doi.org/10.1093/rfs/hhy131"
+    }
+  ],
+  "source_payload": {
+    "id": "STK-100",
+    "slug": "rsi_2_mean_reversion",
+    "name": "RSI(2) Mean Reversion",
+    "aliases": [],
+    "family": "Technical",
+    "category": "Technical Trading",
+    "asset_scope": "Individual common stocks only",
+    "horizon_bucket": "Now",
+    "bucket_range": "0-1 month",
+    "typical_holding_months": 0.25,
+    "typical_holding_period": "2-5 trading days",
+    "signal_lifespan": "hours to 10 trading days",
+    "trading_frequency": "intraday to weekly",
+    "expected_recovery_period": "days to 3 months; failed trades should be exited quickly",
+    "timing_sensitivity": "Very high",
+    "scores": {
+      "horizon_fit_points_0_to_10": 9,
+      "risk_control_points_0_to_10": 4,
+      "return_potential_points_0_to_10": 7,
+      "execution_practicality_points_0_to_10": 4,
+      "robustness_points_0_to_10": 5,
+      "overall_score_0_to_100": 62.5,
+      "formula": "10 * (0.30*horizon_fit + 0.20*risk_control + 0.20*return_potential + 0.15*execution_practicality + 0.15*robustness)"
+    },
+    "classification_remark": "Assigned to Now (0-1 month) because its typical position is held 2-5 trading days. The signal usually lasts hours to 10 trading days, is reviewed intraday to weekly, and has very high timing sensitivity. The bucket is based on holding period first, with signal decay, turnover and recovery behaviour used as tie-breakers.",
+    "description": "Uses a very short RSI to buy temporary weakness in stocks that remain in a longer-term uptrend.",
+    "objective": "Create a rules-based stock selection process using the RSI(2) Mean Reversion methodology and hold positions for 2-5 trading days.",
+    "assumptions": [
+      "The source signal is available with a timestamp and is not revised into the past.",
+      "The stock universe is investable after liquidity and price filters.",
+      "The signal survives realistic transaction costs, taxes and market impact.",
+      "Rebalancing uses data that would have been known at the decision time."
+    ],
+    "universe": {
+      "instrument_type": "common_stock",
+      "regions": [
+        "configurable; default US listed common stocks"
+      ],
+      "exclude": [
+        "ETFs",
+        "options",
+        "futures",
+        "forex",
+        "crypto",
+        "preferred shares",
+        "funds",
+        "warrants"
+      ],
+      "minimum_price": 3.0,
+      "minimum_average_daily_traded_value_usd": 20000000
+    },
+    "required_data": [
+      "price_above_sma_200",
+      "rsi_2"
+    ],
+    "data_summary": "Intraday or daily OHLCV with transaction-cost estimates",
+    "screening_rules": [
+      {
+        "field": "rsi_2",
+        "op": "<=",
+        "value": 10,
+        "why": "Very short-term oversold condition"
+      },
+      {
+        "field": "price_above_sma_200",
+        "op": "==",
+        "value": true,
+        "why": "Trade mean reversion within a long-term uptrend"
+      }
+    ],
+    "ranking_factors": [
+      {
+        "field": "rsi_2",
+        "direction": "low",
+        "weight": 1.0
+      }
+    ],
+    "entry_conditions": "Enter only after the stated technical trigger is confirmed on a completed bar and liquidity/spread checks pass.",
+    "exit_conditions": "Use a predefined stop, profit target or time stop; close by the strategy's maximum holding window.",
+    "position_sizing": "Risk 0.25-0.75% of capital per trade; size from stop distance and cap participation at 1% of average daily volume.",
+    "rebalance_frequency": "intraday to weekly",
+    "risk_management": [
+      "Use point-in-time data and lag accounting fields to prevent look-ahead bias.",
+      "Exclude stocks that fail minimum liquidity or data-quality rules.",
+      "Apply stock and sector concentration limits.",
+      "Model bid-ask spread, slippage, commissions and turnover in backtests.",
+      "Use hard stop-loss and time-stop orders.",
+      "Do not trade around halts or when spreads exceed the configured limit."
+    ],
+    "implementation_notes": [
+      "Build the signal from point-in-time data and lag financial statements by their actual publication date.",
+      "Winsorize extreme ratios and rank within sector when the factor has strong sector bias.",
+      "Backtest on delisted stocks as well as survivors to avoid survivorship bias.",
+      "Run gross and net-of-cost results, then stress turnover, spreads and execution delay.",
+      "Treat the supplied thresholds as an implementable starting specification, not a claim that they exactly reproduce a proprietary index or guru model."
+    ],
+    "python_example": "filters = [\n  {\n    \"field\": \"rsi_2\",\n    \"op\": \"<=\",\n    \"value\": 10,\n    \"why\": \"Very short-term oversold condition\"\n  },\n  {\n    \"field\": \"price_above_sma_200\",\n    \"op\": \"==\",\n    \"value\": true,\n    \"why\": \"Trade mean reversion within a long-term uptrend\"\n  }\n]\nranking = [\n  {\n    \"field\": \"rsi_2\",\n    \"direction\": \"low\",\n    \"weight\": 1.0\n  }\n]\nselected = rank_and_filter(latest_stock_features, filters, ranking, top_n=20)\nprint(selected[['ticker', 'strategy_score']])",
+    "algorithm_steps": [
+      "Define the common-stock universe and remove ineligible instruments.",
+      "Load point-in-time price, fundamental, analyst or event data required by the strategy.",
+      "Compute the listed signal fields without using future observations.",
+      "Apply mandatory filters and liquidity constraints.",
+      "Convert ranking factors into cross-sectional percentile scores.",
+      "Select the highest-ranked stocks and size positions under the risk limits.",
+      "Rebalance on schedule and record every entry, exit, cost and data timestamp.",
+      "Evaluate performance with walk-forward and subperiod tests before deployment."
+    ],
+    "common_variations": [
+      "long-only",
+      "long-short",
+      "ATR-based exits",
+      "volume-confirmed signals"
+    ],
+    "limitations": [
+      "Published anomaly evidence may weaken after discovery and after realistic costs.",
+      "Results are sensitive to universe, rebalancing convention and point-in-time data quality.",
+      "A screen ranks candidates; it does not guarantee a profitable entry in one stock.",
+      "Latency, spread and slippage can erase the gross edge.",
+      "Intraday bars can differ across data vendors."
+    ],
+    "suitable_market_regimes": [
+      "high intraday liquidity",
+      "sufficient realized volatility"
+    ],
+    "references": [
+      {
+        "title": "Open Source Asset Pricing: Cross-Sectional Predictors",
+        "url": "https://www.openassetpricing.com/data/"
+      },
+      {
+        "title": "OpenSourceAP/CrossSection repository",
+        "url": "https://github.com/OpenSourceAP/CrossSection"
+      },
+      {
+        "title": "Hou, Xue and Zhang, Replicating Anomalies",
+        "url": "https://doi.org/10.1093/rfs/hhy131"
+      }
+    ]
+  },
+  "portfolio_direction": "long_short",
+  "approval_status": "approved"
+}

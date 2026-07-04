@@ -1,0 +1,214 @@
+{
+  "id": "STK-270",
+  "slug": "cash_rich_self_funded_growth",
+  "name": "Cash-Rich Self-Funded Growth",
+  "aliases": [],
+  "family": "Growth",
+  "category": "Financially Resilient Growth",
+  "description": "Selects profitable growers able to finance expansion internally.",
+  "objective": "Use the Cash-Rich Self-Funded Growth methodology to rank individual common stocks and hold positions for about 60 months.",
+  "horizon_bucket": "Grow",
+  "typical_holding_months": 60.0,
+  "typical_holding_period": "about 60 months",
+  "signal_lifespan": "multiple business cycles",
+  "trading_frequency": "semiannual to annual",
+  "rebalance_frequency": "semiannual to annual",
+  "expected_recovery_period": "3-7 years; thesis recovery depends on business execution",
+  "timing_sensitivity": "Low-medium",
+  "required_data": [
+    "avg_traded_value",
+    "self_funded_growth_score"
+  ],
+  "screening_rules": [
+    {
+      "field": "self_funded_growth_score",
+      "op": "top_pct",
+      "value": 0.2,
+      "why": "Select the strongest cross-sectional signal observations"
+    },
+    {
+      "field": "avg_traded_value",
+      "op": ">=",
+      "value": 5000000,
+      "why": "Control liquidity and implementation cost"
+    }
+  ],
+  "ranking_factors": [
+    {
+      "field": "self_funded_growth_score",
+      "direction": "high",
+      "weight": 1.0
+    }
+  ],
+  "entry_conditions": "At the scheduled rebalance, buy the highest-ranked stocks that pass all mandatory filters.",
+  "exit_conditions": "Exit at the next rebalance when the signal decays, the stock fails a mandatory rule, or the risk stop is triggered.",
+  "position_sizing": "Equal-weight or volatility-scaled basket of 15-40 names; cap each stock at 3-7% and each sector at 25%.",
+  "risk_management": [
+    "Use point-in-time data and prevent look-ahead and survivorship bias.",
+    "Exclude stocks that fail liquidity, price or data-quality requirements.",
+    "Apply single-stock and sector concentration limits.",
+    "Model spread, slippage, commissions, borrow availability when shorting, and turnover.",
+    "Recheck balance-sheet strength and thesis integrity after each filing.",
+    "Exit after a verified thesis break rather than averaging down mechanically."
+  ],
+  "limitations": [
+    "Historical predictability can decay after publication and after transaction costs.",
+    "Results depend on universe, data vendor, signal construction and rebalance convention.",
+    "A screen ranks candidates and does not guarantee profit in any individual stock."
+  ],
+  "suitable_market_regimes": [
+    "broadly diversified stock universes",
+    "markets with sufficient liquidity and cross-sectional dispersion"
+  ],
+  "references": [
+    {
+      "title": "Open Source Asset Pricing: Cross-Sectional Predictors",
+      "url": "https://www.openassetpricing.com/data/"
+    },
+    {
+      "title": "Kenneth R. French Data Library",
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html"
+    },
+    {
+      "title": "Novy-Marx, The Other Side of Value",
+      "url": "https://doi.org/10.1016/j.jfineco.2013.01.003"
+    }
+  ],
+  "source_payload": {
+    "id": "STK-270",
+    "slug": "cash_rich_self_funded_growth",
+    "name": "Cash-Rich Self-Funded Growth",
+    "aliases": [],
+    "family": "Growth",
+    "category": "Financially Resilient Growth",
+    "asset_scope": "Individual common stocks only",
+    "horizon_bucket": "Grow",
+    "bucket_range": ">3-7 years",
+    "typical_holding_months": 60,
+    "typical_holding_period": "about 60 months",
+    "signal_lifespan": "multiple business cycles",
+    "trading_frequency": "semiannual to annual",
+    "expected_recovery_period": "3-7 years; thesis recovery depends on business execution",
+    "timing_sensitivity": "Low-medium",
+    "scores": {
+      "horizon_fit_points_0_to_10": 9,
+      "risk_control_points_0_to_10": 7,
+      "return_potential_points_0_to_10": 8,
+      "execution_practicality_points_0_to_10": 7,
+      "robustness_points_0_to_10": 7,
+      "overall_score_0_to_100": 78.0,
+      "formula": "10 * (0.30*horizon_fit + 0.20*risk_control + 0.20*return_potential + 0.15*execution_practicality + 0.15*robustness)"
+    },
+    "classification_remark": "Assigned to Grow (>3-7 years) because the intended holding period is about 60 months. The signal typically lasts multiple business cycles, is reviewed semiannual to annual, and has low-medium timing sensitivity. The bucket is determined by holding period first, with signal decay, turnover and recovery behaviour as tie-breakers.",
+    "description": "Selects profitable growers able to finance expansion internally.",
+    "objective": "Use the Cash-Rich Self-Funded Growth methodology to rank individual common stocks and hold positions for about 60 months.",
+    "evidence_level": "Academic or practitioner rules-based signal",
+    "signal_definition": "Revenue and FCF growth with net cash, positive FCF margin and limited dilution.",
+    "assumptions": [
+      "Signals are computed only from data available at the decision timestamp.",
+      "The stock universe is investable after liquidity, price and instrument-type filters.",
+      "Expected edge remains after realistic spreads, commissions, taxes and market impact.",
+      "Delisted securities and historical constituent changes are retained in backtests."
+    ],
+    "universe": {
+      "instrument_type": "common_stock",
+      "regions": [
+        "configurable; default US listed common stocks"
+      ],
+      "exclude": [
+        "ETFs",
+        "options",
+        "futures",
+        "forex",
+        "crypto",
+        "preferred shares",
+        "funds",
+        "warrants"
+      ],
+      "minimum_price": 3.0,
+      "minimum_average_daily_traded_value_usd": 5000000
+    },
+    "required_data": [
+      "avg_traded_value",
+      "self_funded_growth_score"
+    ],
+    "data_summary": "Point-in-time stock features and adjusted price/liquidity data",
+    "screening_rules": [
+      {
+        "field": "self_funded_growth_score",
+        "op": "top_pct",
+        "value": 0.2,
+        "why": "Select the strongest cross-sectional signal observations"
+      },
+      {
+        "field": "avg_traded_value",
+        "op": ">=",
+        "value": 5000000,
+        "why": "Control liquidity and implementation cost"
+      }
+    ],
+    "ranking_factors": [
+      {
+        "field": "self_funded_growth_score",
+        "direction": "high",
+        "weight": 1.0
+      }
+    ],
+    "entry_conditions": "At the scheduled rebalance, buy the highest-ranked stocks that pass all mandatory filters.",
+    "exit_conditions": "Exit at the next rebalance when the signal decays, the stock fails a mandatory rule, or the risk stop is triggered.",
+    "position_sizing": "Equal-weight or volatility-scaled basket of 15-40 names; cap each stock at 3-7% and each sector at 25%.",
+    "rebalance_frequency": "semiannual to annual",
+    "risk_management": [
+      "Use point-in-time data and prevent look-ahead and survivorship bias.",
+      "Exclude stocks that fail liquidity, price or data-quality requirements.",
+      "Apply single-stock and sector concentration limits.",
+      "Model spread, slippage, commissions, borrow availability when shorting, and turnover.",
+      "Recheck balance-sheet strength and thesis integrity after each filing.",
+      "Exit after a verified thesis break rather than averaging down mechanically."
+    ],
+    "implementation_notes": [
+      "Treat thresholds as a transparent starting specification, not a guaranteed optimum.",
+      "Winsorize accounting ratios and consider sector-neutral ranks where structural sector bias is large.",
+      "Use point-in-time fundamentals and the actual filing or announcement availability date.",
+      "Run gross and net-of-cost results and test one-period execution delays."
+    ],
+    "python_feature_code": "# Compute or load this point-in-time feature before ranking\n# Revenue and FCF growth with net cash, positive FCF margin and limited dilution.\nfeatures['self_funded_growth_score'] = computed_self_funded_growth_score",
+    "python_example": "filters = [{'field': 'self_funded_growth_score', 'op': 'top_pct', 'value': 0.2, 'why': 'Select the strongest cross-sectional signal observations'}, {'field': 'avg_traded_value', 'op': '>=', 'value': 5000000, 'why': 'Control liquidity and implementation cost'}]\nranking = [{'field': 'self_funded_growth_score', 'direction': 'high', 'weight': 1.0}]\nselected = rank_and_filter(latest_stock_features, filters, ranking, top_n=20)\nprint(selected[['ticker', 'strategy_score']])",
+    "algorithm_steps": [
+      "Define the common-stock universe and exclude funds, preferred shares, warrants and derivatives.",
+      "Load timestamped OHLCV, filing, estimate, ownership or fundamental data required by the signal.",
+      "Compute the feature without future observations and lag revised fields to their publication date.",
+      "Apply mandatory eligibility, liquidity and data-quality filters.",
+      "Rank eligible stocks cross-sectionally using the listed factor direction.",
+      "Select the highest-ranked stocks and size positions under stock and sector limits.",
+      "Rebalance on schedule and record every decision timestamp, fill and transaction cost.",
+      "Validate with walk-forward tests, delisting returns, subperiods and cost stress tests."
+    ],
+    "common_variations": [],
+    "limitations": [
+      "Historical predictability can decay after publication and after transaction costs.",
+      "Results depend on universe, data vendor, signal construction and rebalance convention.",
+      "A screen ranks candidates and does not guarantee profit in any individual stock."
+    ],
+    "suitable_market_regimes": [
+      "broadly diversified stock universes",
+      "markets with sufficient liquidity and cross-sectional dispersion"
+    ],
+    "references": [
+      {
+        "title": "Open Source Asset Pricing: Cross-Sectional Predictors",
+        "url": "https://www.openassetpricing.com/data/"
+      },
+      {
+        "title": "Kenneth R. French Data Library",
+        "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html"
+      },
+      {
+        "title": "Novy-Marx, The Other Side of Value",
+        "url": "https://doi.org/10.1016/j.jfineco.2013.01.003"
+      }
+    ]
+  },
+  "portfolio_direction": "both",
+  "approval_status": "approved"
+}

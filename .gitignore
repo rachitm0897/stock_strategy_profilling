@@ -1,0 +1,13 @@
+.env
+__pycache__/
+.pytest_cache/
+*.pyc
+*.pyo
+*.tmp
+data/raw/**/*.parquet
+data/raw/**/*.json
+data/processed/**/*.parquet
+data/cache/**/*
+outputs/equity_curves/**/*
+outputs/trades/**/*
+outputs/logs/**/*

@@ -1,0 +1,118 @@
+project:
+  name: "49-Stock Strategy Classification Prototype"
+  timezone: "America/New_York"
+  random_seed: 42
+
+paths:
+  universe: "inputs/universe_49.json"
+  strategy_catalogue_csv: "inputs/strategy_catalogue.csv"
+  strategy_definitions_json: "inputs/strategy_definitions.json"
+  raw_data: "data/raw"
+  processed_data: "data/processed"
+  cache: "data/cache"
+  outputs: "outputs"
+
+market_data:
+  provider: "finnhub"
+  daily_start: "2000-01-01"
+  hourly_start: "2000-01-01"
+  end: null
+  benchmark_symbols: ["SPY"]
+  download_daily: true
+  download_hourly_for_now: true
+  download_profiles: true
+  download_basic_financials: true
+  download_reported_financials: true
+  download_earnings: true
+  download_recommendations: true
+  download_estimates: true
+  download_dividends: true
+  download_splits: true
+  download_company_news: false
+  news_lookback_days: 365
+  daily_chunk_days: 3650
+  hourly_chunk_days: 180
+  max_workers: 4
+  min_request_interval_seconds: 0.25
+  max_retries: 5
+  request_timeout_seconds: 30
+
+backtest:
+  top_n: 10
+  short_n: 10
+  position_sizing: "equal_weight"
+  run_long_only: true
+  run_long_short: true
+  long_short_gross_exposure: 1.0
+  transaction_cost_bps_per_side: 10.0
+  higher_intraday_cost_bps_per_side: 20.0
+  annual_risk_free_rate: 0.03
+  minimum_history_days: 252
+  minimum_cross_section_size: 10
+  train_fraction: 0.60
+  validation_fraction: 0.20
+  test_fraction: 0.20
+  delay_grid_trading_days: [0, 1, 5, 10, 21, 63, 126, 252]
+  signal_decay_horizons_days: [1, 5, 21, 63, 126, 252, 756, 1764]
+  parameter_top_n_grid: [5, 10, 15]
+  cost_stress_bps: [10, 20, 50]
+
+classification:
+  effective_horizon_weights:
+    median_holding_days: 0.60
+    signal_half_life_days: 0.20
+    rebalance_interval_days: 0.10
+    entry_delay_tolerance_days: 0.10
+  bucket_boundaries_trading_days:
+    Now: 21
+    Hurry: 63
+    Fast: 252
+    Build: 756
+    Grow: 1764
+    Compound: null
+  auto_approve_confidence: 80
+  review_confidence: 40
+
+scoring:
+  peer_group_columns: ["horizon_bucket", "portfolio_variant"]
+  return_weights:
+    net_annualized_return: 0.35
+    excess_annualized_return: 0.25
+    median_horizon_return: 0.20
+    win_rate: 0.10
+    profit_factor: 0.10
+  risk_weights:
+    max_drawdown: 0.30
+    expected_shortfall_95: 0.20
+    probability_of_loss_at_horizon: 0.20
+    downside_deviation: 0.15
+    max_recovery_days: 0.15
+  efficiency_weights:
+    sharpe_ratio: 0.40
+    sortino_ratio: 0.35
+    calmar_ratio: 0.25
+  final_weights:
+    return_score: 0.30
+    risk_score: 0.30
+    risk_adjusted_score: 0.25
+    robustness_score: 0.15
+
+strategy_discovery:
+  enabled: true
+  sources: ["openalex", "crossref", "arxiv"]
+  model: "gpt-4o-mini"
+  max_results_per_query_per_source: 10
+  queries:
+    - "cross-sectional stock return predictor trading strategy"
+    - "equity factor anomaly portfolio strategy"
+    - "stock momentum reversal value quality profitability strategy"
+    - "earnings announcement drift analyst revision stock strategy"
+    - "technical trading rule individual stocks"
+  require_human_approval_for_catalogue: true
+  allow_experimental_backtest_before_approval: true
+  duplicate_similarity_threshold: 88
+
+streamlit:
+  page_title: "Stock Strategy Classifier"
+  page_icon: "📊"
+  show_debug_logs: true
